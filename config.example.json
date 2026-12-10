@@ -1,0 +1,8 @@
+{
+  "boardTitle": "My Board",
+  "subtitle": "A simple Kanban workflow – stored locally in SQLite",
+  "language": "en",
+  "theme": "light",
+  "showTitle": true,
+  "showSubtitle": true
+}
