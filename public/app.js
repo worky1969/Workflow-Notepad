@@ -7,7 +7,7 @@
   const DEFAULT_SETTINGS = {
     boardTitle: '',
     subtitle: '',
-    language: 'de',
+    language: 'en',
     theme: 'light',
     showTitle: true,
     showSubtitle: true
