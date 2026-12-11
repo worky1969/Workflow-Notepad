@@ -52,7 +52,7 @@ Runtime files (created automatically, ignored by git):
 
 ### Prerequisites
 
-- Node.js (recent version)
+- Node.js (recent LTS version tested on Linux)
 - npm
 
 ### Install
