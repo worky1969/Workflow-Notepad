@@ -107,4 +107,5 @@ Notes:
 
 ## License
 
-MIT (feel free to use and adapt).
+This project is dedicated to the public domain under the [Unlicense](LICENSE).
+
