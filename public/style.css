@@ -1536,3 +1536,64 @@ body.theme-dark .toggle-input:checked + .toggle-switch {
 body.theme-dark .toggle-text {
   color: #e6edf6;
 }
+
+/* ===========================
+   Emoji quick picker
+   =========================== */
+.emoji-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.emoji-bar-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-soft);
+  margin-right: 2px;
+}
+
+.emoji-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1;
+  transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.emoji-btn:hover {
+  background: var(--primary-soft);
+  border-color: #b9d0f6;
+  transform: translateY(-1px);
+}
+
+.emoji-btn:active {
+  transform: translateY(0);
+}
+
+.emoji-btn:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 2px;
+}
+
+body.theme-dark .emoji-bar-label {
+  color: #9fb1c8;
+}
+
+body.theme-dark .emoji-btn {
+  background: #16202d;
+  border-color: #3a4b60;
+}
+
+body.theme-dark .emoji-btn:hover {
+  background: #1d3048;
+  border-color: #6a9be0;
+}

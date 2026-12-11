@@ -10,7 +10,7 @@ const CONFIG_PATH = path.join(__dirname, 'config.json');
 const DEFAULT_CONFIG = {
   boardTitle: '',
   subtitle: '',
-  language: 'de',
+  language: 'en',
   theme: 'light',
   showTitle: true,
   showSubtitle: true
@@ -30,7 +30,7 @@ function readConfig() {
     const parsed = JSON.parse(raw);
     return sanitizeConfig(parsed);
   } catch (err) {
-    console.error('Config lesen fehlgeschlagen, nutze Defaults:', err.message);
+    console.error('Failed to read config, using defaults:', err.message);
     return { ...DEFAULT_CONFIG };
   }
 }
@@ -39,7 +39,7 @@ function sanitizeConfig(input) {
   const cfg = input && typeof input === 'object' ? input : {};
   const boardTitle = typeof cfg.boardTitle === 'string' ? cfg.boardTitle.trim().slice(0, 60) : DEFAULT_CONFIG.boardTitle;
   const subtitle = typeof cfg.subtitle === 'string' ? cfg.subtitle.trim().slice(0, 160) : DEFAULT_CONFIG.subtitle;
-  const language = cfg.language === 'en' ? 'en' : 'de';
+  const language = cfg.language === 'de' ? 'de' : 'en';
   const theme = cfg.theme === 'dark' ? 'dark' : 'light';
   const showTitle = typeof cfg.showTitle === 'boolean' ? cfg.showTitle : DEFAULT_CONFIG.showTitle;
   const showSubtitle = typeof cfg.showSubtitle === 'boolean' ? cfg.showSubtitle : DEFAULT_CONFIG.showSubtitle;
@@ -84,7 +84,7 @@ app.get('/api/config', (req, res) => {
     res.json(config);
   } catch (err) {
     console.error('GET /api/config failed:', err);
-    res.status(500).json({ error: 'Konfiguration konnte nicht geladen werden.' });
+    res.status(500).json({ error: 'Could not load configuration.' });
   }
 });
 
@@ -104,29 +104,29 @@ app.put('/api/config', (req, res) => {
 
     // Basic validation for explicit bad types
     if (body.boardTitle !== undefined && typeof body.boardTitle !== 'string') {
-      return res.status(400).json({ error: 'boardTitle muss ein Text sein.' });
+      return res.status(400).json({ error: 'boardTitle must be a string.' });
     }
     if (body.subtitle !== undefined && typeof body.subtitle !== 'string') {
-      return res.status(400).json({ error: 'subtitle muss ein Text sein.' });
+      return res.status(400).json({ error: 'subtitle must be a string.' });
     }
     if (body.language !== undefined && !['de', 'en'].includes(body.language)) {
-      return res.status(400).json({ error: 'language muss "de" oder "en" sein.' });
+      return res.status(400).json({ error: 'language must be "de" or "en".' });
     }
     if (body.theme !== undefined && !['light', 'dark'].includes(body.theme)) {
-      return res.status(400).json({ error: 'theme muss "light" oder "dark" sein.' });
+      return res.status(400).json({ error: 'theme must be "light" or "dark".' });
     }
     if (body.showTitle !== undefined && typeof body.showTitle !== 'boolean') {
-      return res.status(400).json({ error: 'showTitle muss ein Boolean sein.' });
+      return res.status(400).json({ error: 'showTitle must be a boolean.' });
     }
     if (body.showSubtitle !== undefined && typeof body.showSubtitle !== 'boolean') {
-      return res.status(400).json({ error: 'showSubtitle muss ein Boolean sein.' });
+      return res.status(400).json({ error: 'showSubtitle must be a boolean.' });
     }
 
     const saved = writeConfig(next);
     res.json(saved);
   } catch (err) {
     console.error('PUT /api/config failed:', err);
-    res.status(500).json({ error: 'Konfiguration konnte nicht gespeichert werden.' });
+    res.status(500).json({ error: 'Could not save configuration.' });
   }
 });
 
@@ -137,7 +137,7 @@ app.get('/api/board', (req, res) => {
     res.json({ columns });
   } catch (err) {
     console.error('GET /api/board failed:', err);
-    res.status(500).json({ error: 'Interner Serverfehler beim Laden des Boards.' });
+    res.status(500).json({ error: 'Internal server error while loading the board.' });
   }
 });
 
@@ -146,13 +146,13 @@ app.post('/api/columns', (req, res) => {
   try {
     const { title } = req.body || {};
     if (!isNonEmptyString(title)) {
-      return res.status(400).json({ error: 'Titel ist erforderlich.' });
+      return res.status(400).json({ error: 'Title is required.' });
     }
     const column = db.createColumn(title.trim());
     res.status(201).json(column);
   } catch (err) {
     console.error('POST /api/columns failed:', err);
-    res.status(500).json({ error: 'Spalte konnte nicht erstellt werden.' });
+    res.status(500).json({ error: 'Could not create column.' });
   }
 });
 
@@ -160,19 +160,19 @@ app.post('/api/columns', (req, res) => {
 app.put('/api/columns/:id', (req, res) => {
   try {
     const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ error: 'Ungültige Spalten-ID.' });
+    if (!id) return res.status(400).json({ error: 'Invalid column ID.' });
 
     const { title } = req.body || {};
     if (!isNonEmptyString(title)) {
-      return res.status(400).json({ error: 'Titel ist erforderlich.' });
+      return res.status(400).json({ error: 'Title is required.' });
     }
 
     const column = db.updateColumn(id, title.trim());
-    if (!column) return res.status(404).json({ error: 'Spalte nicht gefunden.' });
+    if (!column) return res.status(404).json({ error: 'Column not found.' });
     res.json(column);
   } catch (err) {
     console.error('PUT /api/columns/:id failed:', err);
-    res.status(500).json({ error: 'Spalte konnte nicht aktualisiert werden.' });
+    res.status(500).json({ error: 'Could not update column.' });
   }
 });
 
@@ -180,14 +180,14 @@ app.put('/api/columns/:id', (req, res) => {
 app.delete('/api/columns/:id', (req, res) => {
   try {
     const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ error: 'Ungültige Spalten-ID.' });
+    if (!id) return res.status(400).json({ error: 'Invalid column ID.' });
 
     const ok = db.deleteColumn(id);
-    if (!ok) return res.status(404).json({ error: 'Spalte nicht gefunden.' });
+    if (!ok) return res.status(404).json({ error: 'Column not found.' });
     res.status(204).end();
   } catch (err) {
     console.error('DELETE /api/columns/:id failed:', err);
-    res.status(500).json({ error: 'Spalte konnte nicht gelöscht werden.' });
+    res.status(500).json({ error: 'Could not delete column.' });
   }
 });
 
@@ -195,21 +195,21 @@ app.delete('/api/columns/:id', (req, res) => {
 app.post('/api/columns/:id/cards', (req, res) => {
   try {
     const columnId = parseId(req.params.id);
-    if (!columnId) return res.status(400).json({ error: 'Ungültige Spalten-ID.' });
+    if (!columnId) return res.status(400).json({ error: 'Invalid column ID.' });
 
     const column = db.getColumn(columnId);
-    if (!column) return res.status(404).json({ error: 'Spalte nicht gefunden.' });
+    if (!column) return res.status(404).json({ error: 'Column not found.' });
 
     const { title } = req.body || {};
     if (!isNonEmptyString(title)) {
-      return res.status(400).json({ error: 'Titel ist erforderlich.' });
+      return res.status(400).json({ error: 'Title is required.' });
     }
 
     const card = db.createCard(columnId, title.trim());
     res.status(201).json(card);
   } catch (err) {
     console.error('POST /api/columns/:id/cards failed:', err);
-    res.status(500).json({ error: 'Karte konnte nicht erstellt werden.' });
+    res.status(500).json({ error: 'Could not create card.' });
   }
 });
 
@@ -217,21 +217,21 @@ app.post('/api/columns/:id/cards', (req, res) => {
 app.put('/api/cards/:id', (req, res) => {
   try {
     const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ error: 'Ungültige Karten-ID.' });
+    if (!id) return res.status(400).json({ error: 'Invalid card ID.' });
 
     const body = req.body || {};
     const updates = {};
 
     if (body.title !== undefined) {
       if (!isNonEmptyString(body.title)) {
-        return res.status(400).json({ error: 'Titel darf nicht leer sein.' });
+        return res.status(400).json({ error: 'Title cannot be empty.' });
       }
       updates.title = body.title.trim();
     }
 
     if (body.description !== undefined) {
       if (typeof body.description !== 'string') {
-        return res.status(400).json({ error: 'Beschreibung muss ein Text sein.' });
+        return res.status(400).json({ error: 'Description must be a string.' });
       }
       updates.description = body.description;
     }
@@ -239,21 +239,21 @@ app.put('/api/cards/:id', (req, res) => {
     if (body.label_color !== undefined) {
       const color = normalizeColor(body.label_color);
       if (color === null) {
-        return res.status(400).json({ error: 'Label-Farbe muss ein Hex-Farbwert oder leer sein.' });
+        return res.status(400).json({ error: 'Label color must be a hex color or empty.' });
       }
       updates.label_color = color;
     }
 
     if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ error: 'Keine gültigen Felder zum Aktualisieren.' });
+      return res.status(400).json({ error: 'No valid fields to update.' });
     }
 
     const card = db.updateCard(id, updates);
-    if (!card) return res.status(404).json({ error: 'Karte nicht gefunden.' });
+    if (!card) return res.status(404).json({ error: 'Card not found.' });
     res.json(card);
   } catch (err) {
     console.error('PUT /api/cards/:id failed:', err);
-    res.status(500).json({ error: 'Karte konnte nicht aktualisiert werden.' });
+    res.status(500).json({ error: 'Could not update card.' });
   }
 });
 
@@ -261,25 +261,25 @@ app.put('/api/cards/:id', (req, res) => {
 app.put('/api/cards/:id/move', (req, res) => {
   try {
     const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ error: 'Ungültige Karten-ID.' });
+    if (!id) return res.status(400).json({ error: 'Invalid card ID.' });
 
     const { column_id, position } = req.body || {};
     const targetColumnId = parseId(column_id);
     const targetPosition = parsePosition(position);
 
-    if (!targetColumnId) return res.status(400).json({ error: 'Ungültige Zielspalten-ID.' });
-    if (targetPosition === null) return res.status(400).json({ error: 'Ungültige Position.' });
+    if (!targetColumnId) return res.status(400).json({ error: 'Invalid target column ID.' });
+    if (targetPosition === null) return res.status(400).json({ error: 'Invalid position.' });
 
     const result = db.moveCard(id, targetColumnId, targetPosition);
-    if (result.error === 'not_found') return res.status(404).json({ error: 'Karte nicht gefunden.' });
+    if (result.error === 'not_found') return res.status(404).json({ error: 'Card not found.' });
     if (result.error === 'column_not_found') {
-      return res.status(404).json({ error: 'Zielspalte nicht gefunden.' });
+      return res.status(404).json({ error: 'Target column not found.' });
     }
 
     res.json(result.card);
   } catch (err) {
     console.error('PUT /api/cards/:id/move failed:', err);
-    res.status(500).json({ error: 'Karte konnte nicht verschoben werden.' });
+    res.status(500).json({ error: 'Could not move card.' });
   }
 });
 
@@ -287,14 +287,14 @@ app.put('/api/cards/:id/move', (req, res) => {
 app.delete('/api/cards/:id', (req, res) => {
   try {
     const id = parseId(req.params.id);
-    if (!id) return res.status(400).json({ error: 'Ungültige Karten-ID.' });
+    if (!id) return res.status(400).json({ error: 'Invalid card ID.' });
 
     const ok = db.deleteCard(id);
-    if (!ok) return res.status(404).json({ error: 'Karte nicht gefunden.' });
+    if (!ok) return res.status(404).json({ error: 'Card not found.' });
     res.status(204).end();
   } catch (err) {
     console.error('DELETE /api/cards/:id failed:', err);
-    res.status(500).json({ error: 'Karte konnte nicht gelöscht werden.' });
+    res.status(500).json({ error: 'Could not delete card.' });
   }
 });
 

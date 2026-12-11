@@ -74,6 +74,12 @@
       errorPrefix: 'Fehler: ',
       newColumnPrompt: 'Name der neuen Spalte:',
       newColumnDefault: 'Neue Spalte',
+      newColumnTitle: 'Neue Spalte',
+      columnTitleLabel: 'Spaltentitel',
+      columnTitlePlaceholder: 'z. B. To Do 🚀',
+      columnTitleHint: 'Tipp: Nutze Emojis, um den Status der Spalte zu markieren.',
+      create: 'Erstellen',
+      insertEmoji: (label) => `Emoji einfügen: ${label}`,
       emptyColumnName: 'Spaltenname darf nicht leer sein.',
       deleteColumnConfirm: (name) => `Spalte "${name}" wirklich löschen?`,
       deleteColumnConfirmWithCards: (name, count) => `Spalte "${name}" wirklich löschen?\n\nAlle ${count} Karte(n) in dieser Spalte werden ebenfalls gelöscht.`,
@@ -154,6 +160,12 @@
       errorPrefix: 'Error: ',
       newColumnPrompt: 'Name of the new column:',
       newColumnDefault: 'New column',
+      newColumnTitle: 'New column',
+      columnTitleLabel: 'Column title',
+      columnTitlePlaceholder: 'e.g. To Do 🚀',
+      columnTitleHint: 'Tip: use emojis to mark the column status.',
+      create: 'Create',
+      insertEmoji: (label) => `Insert emoji: ${label}`,
       emptyColumnName: 'Column name cannot be empty.',
       deleteColumnConfirm: (name) => `Really delete column "${name}"?`,
       deleteColumnConfirmWithCards: (name, count) => `Really delete column "${name}"?\n\nAll ${count} card(s) in this column will also be deleted.`,
@@ -181,7 +193,7 @@
     return {
       boardTitle: typeof src.boardTitle === 'string' ? src.boardTitle.slice(0, 60) : DEFAULT_SETTINGS.boardTitle,
       subtitle: typeof src.subtitle === 'string' ? src.subtitle.slice(0, 160) : DEFAULT_SETTINGS.subtitle,
-      language: src.language === 'en' ? 'en' : 'de',
+      language: src.language === 'de' ? 'de' : 'en',
       theme: src.theme === 'dark' ? 'dark' : 'light',
       showTitle: typeof src.showTitle === 'boolean' ? src.showTitle : DEFAULT_SETTINGS.showTitle,
       showSubtitle: typeof src.showSubtitle === 'boolean' ? src.showSubtitle : DEFAULT_SETTINGS.showSubtitle
@@ -193,7 +205,7 @@
       const data = await api('/api/config');
       return normalizeSettings(data);
     } catch (err) {
-      console.warn('Konfiguration konnte nicht geladen werden, nutze Defaults:', err);
+      console.warn('Failed to load configuration, using defaults:', err);
       return { ...DEFAULT_SETTINGS };
     }
   }
@@ -210,11 +222,11 @@
   let settings = { ...DEFAULT_SETTINGS };
 
   function t(key, ...args) {
-    const lang = I18N[settings.language] ? settings.language : 'de';
+    const lang = I18N[settings.language] ? settings.language : 'en';
     const value = I18N[lang][key];
     if (typeof value === 'function') return value(...args);
     if (typeof value === 'string') return value;
-    const fallback = I18N.de[key];
+    const fallback = I18N.en[key];
     if (typeof fallback === 'function') return fallback(...args);
     return typeof fallback === 'string' ? fallback : key;
   }
@@ -249,6 +261,21 @@
     '#f1c40f', // yellow
     '#1abc9c'  // teal
   ];
+
+  const EMOJI_OPTIONS = [
+    { emoji: '📝', en: 'Note', de: 'Notiz' },
+    { emoji: '💡', en: 'Idea', de: 'Idee' },
+    { emoji: '🚀', en: 'Launch', de: 'Start' },
+    { emoji: '🔥', en: 'Urgent', de: 'Dringend' },
+    { emoji: '👀', en: 'Review', de: 'Prüfen' },
+    { emoji: '⏳', en: 'In progress', de: 'In Arbeit' },
+    { emoji: '🛠️', en: 'Working on it', de: 'In Bearbeitung' },
+    { emoji: '✅', en: 'Done', de: 'Erledigt' },
+    { emoji: '🏁', en: 'Completed', de: 'Abgeschlossen' },
+    { emoji: '⚠️', en: 'Caution', de: 'Vorsicht' },
+    { emoji: '🚨', en: 'Alert', de: 'Alarm' },
+    { emoji: '📌', en: 'Pinned', de: 'Angepinnt' }
+  ];
   const boardEl = document.getElementById('board');
   const statusBar = document.getElementById('status-bar');
   const addColumnBtn = document.getElementById('add-column-btn');
@@ -279,6 +306,14 @@
   const settingLanguageInput = document.getElementById('setting-language');
   const themeRadioInputs = Array.from(document.querySelectorAll('input[name="theme"]'));
 
+  // New column modal refs
+  const columnModal = document.getElementById('column-modal');
+  const columnForm = document.getElementById('column-form');
+  const columnTitleInput = document.getElementById('column-title-input');
+  const columnCloseX = document.getElementById('column-close-x');
+  const columnCancelBtn = document.getElementById('column-cancel-btn');
+  const columnSaveBtn = document.getElementById('column-save-btn');
+
   // ---------------------------
   // Utilities
   // ---------------------------
@@ -297,7 +332,7 @@
   }
 
   function applyLanguage() {
-    document.documentElement.lang = settings.language === 'en' ? 'en' : 'de';
+    document.documentElement.lang = settings.language === 'de' ? 'de' : 'en';
 
     const setText = (id, value) => {
       const el = document.getElementById(id);
@@ -379,6 +414,22 @@
       closeCard.title = t('close');
     }
 
+    // New column modal
+    setText('column-modal-eyebrow', t('addColumn'));
+    setText('column-modal-title', t('newColumnTitle'));
+    setText('label-column-title', t('columnTitleLabel'));
+    setPlaceholder('column-title-input', t('columnTitlePlaceholder'));
+    setText('hint-column-title', t('columnTitleHint'));
+    setText('column-cancel-btn', t('cancel'));
+    setText('column-save-btn', t('create'));
+
+    const closeColumn = document.getElementById('column-close-x');
+    if (closeColumn) {
+      closeColumn.setAttribute('aria-label', t('close'));
+      closeColumn.title = t('close');
+    }
+
+    refreshEmojiBars();
     updateLabelPreview();
 
     // If card modal is open, refresh its dynamic text
@@ -396,6 +447,75 @@
   function applySettings() {
     applyTheme();
     applyLanguage();
+  }
+
+  // ---------------------------
+  // Emoji quick picker
+  // ---------------------------
+  function getEmojiMeaning(option) {
+    return settings.language === 'de' ? option.de : option.en;
+  }
+
+  function insertEmoji(input, emoji) {
+    if (!input) return;
+    const focused = document.activeElement === input;
+    const length = input.value.length;
+    const start = focused && typeof input.selectionStart === 'number' ? input.selectionStart : length;
+    const end = focused && typeof input.selectionEnd === 'number' ? input.selectionEnd : length;
+    input.setRangeText(emoji, start, end, 'end');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  }
+
+  function createEmojiBar(input) {
+    const bar = document.createElement('div');
+    bar.className = 'emoji-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Emoji');
+
+    const label = document.createElement('span');
+    label.className = 'emoji-bar-label';
+    label.textContent = 'Emoji';
+    bar.appendChild(label);
+
+    EMOJI_OPTIONS.forEach((option, index) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'emoji-btn';
+      btn.textContent = option.emoji;
+      btn.dataset.emojiIndex = String(index);
+      const meaning = getEmojiMeaning(option);
+      btn.title = t('insertEmoji', meaning);
+      btn.setAttribute('aria-label', t('insertEmoji', meaning));
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => insertEmoji(input, option.emoji));
+      bar.appendChild(btn);
+    });
+
+    return bar;
+  }
+
+  function attachEmojiBar(input) {
+    if (!input) return;
+    const bar = createEmojiBar(input);
+    const field = input.closest('.field');
+    if (field) {
+      field.insertAdjacentElement('afterend', bar);
+    } else {
+      input.insertAdjacentElement('afterend', bar);
+    }
+  }
+
+  function refreshEmojiBars() {
+    document.querySelectorAll('.emoji-bar').forEach((bar) => {
+      bar.querySelectorAll('.emoji-btn').forEach((btn) => {
+        const option = EMOJI_OPTIONS[Number(btn.dataset.emojiIndex)];
+        if (!option) return;
+        const meaning = getEmojiMeaning(option);
+        btn.title = t('insertEmoji', meaning);
+        btn.setAttribute('aria-label', t('insertEmoji', meaning));
+      });
+    });
   }
 
   function escapeSelector(value) {
@@ -467,7 +587,7 @@
       const message =
         (payload && typeof payload === 'object' && payload.error) ||
         (typeof payload === 'string' && payload) ||
-        `Anfrage fehlgeschlagen (${response.status})`;
+        `Request failed (${response.status})`;
       throw new Error(message);
     }
 
@@ -730,28 +850,55 @@
   // ---------------------------
   // Column actions
   // ---------------------------
-  async function handleAddColumn() {
-    const title = window.prompt(t('newColumnPrompt'), t('newColumnDefault'));
-    if (title === null) return;
-    const trimmed = title.trim();
-    if (!trimmed) {
+  function handleAddColumn() {
+    columnTitleInput.value = '';
+    if (typeof columnModal.showModal === 'function') {
+      columnModal.showModal();
+    } else {
+      columnModal.setAttribute('open', '');
+    }
+    setTimeout(() => columnTitleInput.focus(), 30);
+  }
+
+  function closeColumnModal() {
+    if (columnModal.open) {
+      columnModal.close();
+    } else {
+      columnModal.removeAttribute('open');
+    }
+  }
+
+  async function handleColumnSubmit(e) {
+    e.preventDefault();
+    const title = (columnTitleInput.value || '').trim();
+
+    if (!title) {
       setStatus(t('emptyColumnName'), 'error');
+      columnTitleInput.focus();
       return;
     }
 
-    addColumnBtn.disabled = true;
+    if (columnSaveBtn) columnSaveBtn.disabled = true;
     try {
       await api('/api/columns', {
         method: 'POST',
-        body: JSON.stringify({ title: trimmed })
+        body: JSON.stringify({ title })
       });
       setStatus(t('columnCreated'), 'success');
+      closeColumnModal();
       await loadBoard(false);
     } catch (err) {
       console.error(err);
       setStatus(t('errorPrefix') + err.message, 'error');
+      columnTitleInput.focus();
     } finally {
-      addColumnBtn.disabled = false;
+      if (columnSaveBtn) columnSaveBtn.disabled = false;
+    }
+  }
+
+  function handleColumnBackdropClick(e) {
+    if (e.target === columnModal) {
+      closeColumnModal();
     }
   }
 
@@ -908,6 +1055,7 @@
     actions.appendChild(submitBtn);
     actions.appendChild(cancelBtn);
     form.appendChild(textarea);
+    form.appendChild(createEmojiBar(textarea));
     form.appendChild(actions);
 
     // Insert before the hidden add button
@@ -1243,10 +1391,11 @@
       modal.setAttribute('open', '');
     }
 
-    // Focus title for quick edits
+    // Focus title for quick edits, with the caret at the end
     setTimeout(() => {
       cardTitleInput.focus();
-      cardTitleInput.select();
+      const end = cardTitleInput.value.length;
+      cardTitleInput.setSelectionRange(end, end);
     }, 30);
   }
 
@@ -1326,7 +1475,7 @@
     settingBoardTitleInput.value = settings.boardTitle || '';
     settingShowTitleInput.checked = !!settings.showTitle;
     settingShowSubtitleInput.checked = !!settings.showSubtitle;
-    settingLanguageInput.value = settings.language || 'de';
+    settingLanguageInput.value = settings.language || 'en';
     themeRadioInputs.forEach((input) => {
       input.checked = input.value === (settings.theme || 'light');
     });
@@ -1352,7 +1501,7 @@
     e.preventDefault();
 
     const newTitle = (settingBoardTitleInput.value || '').trim().slice(0, 60);
-    const newLanguage = settingLanguageInput.value === 'en' ? 'en' : 'de';
+    const newLanguage = settingLanguageInput.value === 'de' ? 'de' : 'en';
     const checkedTheme = themeRadioInputs.find((input) => input.checked);
     const newTheme = checkedTheme && checkedTheme.value === 'dark' ? 'dark' : 'light';
 
@@ -1392,6 +1541,10 @@
   // ---------------------------
   function wireEvents() {
     addColumnBtn.addEventListener('click', handleAddColumn);
+    columnForm.addEventListener('submit', handleColumnSubmit);
+    columnCloseX.addEventListener('click', closeColumnModal);
+    columnCancelBtn.addEventListener('click', closeColumnModal);
+    columnModal.addEventListener('click', handleColumnBackdropClick);
 
     settingsBtn.addEventListener('click', openSettingsModal);
     settingsForm.addEventListener('submit', handleSettingsSubmit);
@@ -1428,7 +1581,7 @@
 
     // Global keyboard nicety: Escape closes add-card forms
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.open && !settingsModal.open) {
+      if (e.key === 'Escape' && !modal.open && !settingsModal.open && !columnModal.open) {
         const openForm = boardEl.querySelector('.add-card-form');
         if (openForm) {
           const col = openForm.closest('.column');
@@ -1447,6 +1600,9 @@
   async function init() {
     settings = await loadSettings();
     applySettings();
+    attachEmojiBar(cardTitleInput);
+    attachEmojiBar(cardDescInput);
+    attachEmojiBar(columnTitleInput);
     buildLabelSwatches();
     setSelectedLabelColor('');
     wireEvents();

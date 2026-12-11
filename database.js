@@ -39,50 +39,50 @@ function seed() {
 
   const seedTx = db.transaction(() => {
     const todoId = insertColumn.run('To Do', 0).lastInsertRowid;
-    const doingId = insertColumn.run('In Arbeit', 1).lastInsertRowid;
-    const doneId = insertColumn.run('Erledigt', 2).lastInsertRowid;
+    const doingId = insertColumn.run('In Progress', 1).lastInsertRowid;
+    const doneId = insertColumn.run('Done', 2).lastInsertRowid;
 
     insertCard.run(
       todoId,
-      'Willkommen im Board',
-      'Dies ist eine Beispielkarte. Klicke auf sie, um Details zu bearbeiten oder ein Label zu setzen.',
+      'Welcome to the board',
+      'This is a sample card. Click it to edit its details or add a label.',
       '#4f8ef7',
       0
     );
     insertCard.run(
       todoId,
-      'Neue Karte anlegen',
-      'Nutze den Button "+ Karte" oben in einer Spalte, um eine neue Aufgabe zu erstellen.',
+      'Add a new card',
+      'Use the "+ Card" button at the top of a column to create a new task.',
       '#2ecc71',
       1
     );
     insertCard.run(
       todoId,
-      'Drag & Drop ausprobieren',
-      'Ziehe diese Karte per Drag-and-Drop in eine andere Spalte oder an eine andere Position.',
+      'Try drag & drop',
+      'Drag this card to another column or to a different position.',
       '#e67e22',
       2
     );
 
     insertCard.run(
       doingId,
-      'Design verfeinern',
-      'Farben, Abstände und Typografie so anpassen, dass das Board angenehm zu lesen ist.',
+      'Refine the design',
+      'Adjust colors, spacing, and typography so the board is pleasant to read.',
       '#9b59b6',
       0
     );
     insertCard.run(
       doingId,
-      'API testen',
-      'Die REST-Endpunkte mit echten Anfragen prüfen: Anlegen, Bearbeiten, Verschieben, Löschen.',
+      'Test the API',
+      'Exercise the REST endpoints with real requests: create, update, move, and delete.',
       '#f1c40f',
       1
     );
 
     insertCard.run(
       doneId,
-      'Projekt aufsetzen',
-      'Express-Server, SQLite-Datenbank und statische Dateien wurden eingerichtet.',
+      'Set up the project',
+      'The Express server, SQLite database, and static files are ready.',
       '#2ecc71',
       0
     );
