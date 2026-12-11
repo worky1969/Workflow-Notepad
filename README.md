@@ -1,22 +1,29 @@
-# Workflow Notepad - A Kanban Board
+Workflow Notepad - A Kanban Board
 
-A small, functional Kanban board built with **vanilla HTML, CSS, and JavaScript** (no frontend frameworks) and a lightweight **Node.js + Express + SQLite** backend.
+A small, functional Kanban board built with vanilla HTML, CSS, and JavaScript (no frontend frameworks) and a lightweight Node.js + Express + SQLite backend.
 
-## Features
+Features
 
-- Kanban board with horizontal columns (e.g. To Do / In Progress / Done)
-- Create, rename, and delete columns
-- Create, edit, and delete cards
-- Drag & drop cards within and between columns (native HTML5 Drag and Drop API)
-- Card details modal (title, description, color label)
-- Persistent storage in a local SQLite database (`workflow.db`)
-- Automatic database creation and seed data on first run
-- Configurable board title, subtitle, language, and theme via `config.json`
-  - Language: German (`de`) / English (`en`)
-  - Theme: light / dark
-  - Show/hide board title and subtitle
+• Kanban board with horizontal columns (e.g. To Do / In Progress / Done)
+• Create, rename, and delete columns
+• Create, edit, and delete cards
+• Drag & drop cards within and between columns (native HTML5 Drag and Drop API)
+• Card details modal (title, description, color label)
+• Persistent storage in a local SQLite database (workflow.db)
+• Automatic database creation and seed data on first run
+• Configurable board title, subtitle, language, and theme via config.json
+	• Language: German (de) / English (en)
+	• Theme: light / dark
+	• Show/hide board title and subtitle
 
-## Tech Stack
+Tech Stack
+
+• Frontend: HTML5, modern CSS (Flexbox/Grid), vanilla JavaScript (fetch API)
+• Backend: Node.js, Express
+• Database: SQLite via better-sqlite3
+
+Project Structure
+
 
 - **Frontend:** HTML5, modern CSS (Flexbox/Grid), vanilla JavaScript (`fetch` API)
 - **Backend:** Node.js, Express
