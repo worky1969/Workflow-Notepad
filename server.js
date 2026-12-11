@@ -304,5 +304,5 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Workflow Notepad läuft auf http://localhost:${PORT}`);
+ console.log(`Workflow Notepad running at http://localhost:${PORT}`);
 });
