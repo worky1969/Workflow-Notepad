@@ -73,6 +73,51 @@ Open the app at: http://localhost:3000
 
 On the first start, `workflow.db` is created automatically and seeded with 3 example columns and sample cards.
 
+### Install on Windows
+
+First, make sure you have **Node.js** (LTS version) installed. You can download it here: https://nodejs.org/en
+
+Download and extract this repository, then choose one of the two options below:
+
+#### Option 1: Double-Click App Mode (Batch File)
+1. Create a new text file in the main project folder and save it as `workflow-notepad.bat`.
+2. Paste the following code into the file:
+
+```bat
+@echo off
+title Workflow-Notepad Server
+cd /d "%~dp0"
+
+:: Install dependencies automatically on first run
+if not exist "node_modules\" (
+    echo First run: Installing required modules, please wait...
+    call npm install
+)
+
+:: Start the server in a minimized background window
+start "WorkflowNotepadBackend" /min node server.js
+
+:: Wait 1 second until the server is ready
+timeout /t 1 /nobreak >nul
+
+:: Open the board in a standalone Edge app window and wait until it is closed
+start /wait msedge --app=http://localhost:3000 --new-window
+
+:: Stop the background server once the app window is closed
+taskkill /fi "WINDOWTITLE eq WorkflowNotepadBackend*" /f >nul 2>&1
+```
+
+3. *(Optional)* Right-click `workflow-notepad.bat` -> **Send to -> Desktop (create shortcut)** or copy the shortcut to your Start Menu folder (`%AppData%\Microsoft\Windows\Start Menu\Programs`) for quick access.
+
+#### Option 2: Start via Terminal
+Open a terminal (Command Prompt or PowerShell) inside the project folder and run:
+
+```bash
+npm install
+npm start
+```
+Then open `http://localhost:3000` in your browser.
+
 ## Configuration
 
 The board settings are stored in `config.json` in the project root.  
