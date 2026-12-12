@@ -19,7 +19,7 @@ A small, functional Kanban board built with vanilla HTML, CSS, and JavaScript (n
   - Theme: light / dark
   - Show/hide board title and subtitle
 - Export and import in several brand-neutral formats (see below)
-- One-click **Copy Plan for LLM** to place a structured project plan on the clipboard
+- Markdown export (`worflow-markdown.md`) contains only cards marked for LLM (human-only notes are excluded)
 - Built-in English user manual at `/manual.html`
 
 ## Tech Stack
@@ -107,9 +107,8 @@ The **Settings** dialog contains an **Import & Export** section. All downloads u
 | --- | --- | --- |
 | Backup | JSON (`workflow-notepad-v1`) | Complete backup and restore, including board configuration |
 | Kanban standard | JSON (`lists` / `cards`) | Portable exchange with other kanban-style tools |
-| Markdown | `.md` | Readable documentation or version control |
+| Markdown | `.md` (`worflow-markdown.md`) | LLM-oriented board export (only cards marked for LLM) |
 | CSV | `.csv` (UTF-8 BOM, `;` separator) | Spreadsheets and bulk editing |
-| Copy Plan for LLM | XML-like text | Structured project plan for a language model |
 
 Import accepts a file or a `data` payload and auto-detects native backups, kanban JSON, LLM plan XML, and CSV. The `mode` controls what happens to the existing board:
 

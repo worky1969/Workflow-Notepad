@@ -21,9 +21,17 @@ function init() {
       description TEXT DEFAULT '',
       label_color TEXT DEFAULT '',
       position INTEGER NOT NULL,
+      llm_include INTEGER NOT NULL DEFAULT 0,
       FOREIGN KEY (column_id) REFERENCES columns(id) ON DELETE CASCADE
     );
   `);
+
+  // Migration for existing databases
+  const cardColumns = db.prepare("PRAGMA table_info(cards)").all();
+  const hasLlmInclude = cardColumns.some((col) => col.name === 'llm_include');
+  if (!hasLlmInclude) {
+    db.exec('ALTER TABLE cards ADD COLUMN llm_include INTEGER NOT NULL DEFAULT 0');
+  }
 
   const columnCount = db.prepare('SELECT COUNT(*) AS count FROM columns').get().count;
   if (columnCount === 0) {
@@ -95,7 +103,7 @@ function getBoard() {
   const columns = db.prepare('SELECT id, title, position FROM columns ORDER BY position ASC, id ASC').all();
   const cards = db
     .prepare(
-      'SELECT id, column_id, title, description, label_color, position FROM cards ORDER BY position ASC, id ASC'
+      'SELECT id, column_id, title, description, label_color, position, llm_include FROM cards ORDER BY position ASC, id ASC'
     )
     .all();
 
@@ -144,27 +152,29 @@ function createCard(columnId, title) {
     .get(columnId);
   const position = posRow.maxPos + 1;
   const info = db
-    .prepare('INSERT INTO cards (column_id, title, description, label_color, position) VALUES (?, ?, ?, ?, ?)')
-    .run(columnId, title, '', '', position);
+    .prepare('INSERT INTO cards (column_id, title, description, label_color, position, llm_include) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(columnId, title, '', '', position, 0);
   return getCard(info.lastInsertRowid);
 }
 
 function getCard(id) {
   return db
-    .prepare('SELECT id, column_id, title, description, label_color, position FROM cards WHERE id = ?')
+    .prepare('SELECT id, column_id, title, description, label_color, position, llm_include FROM cards WHERE id = ?')
     .get(id);
 }
 
-function updateCard(id, { title, description, label_color }) {
+function updateCard(id, { title, description, label_color, llm_include }) {
   const existing = getCard(id);
   if (!existing) return null;
   const nextTitle = title !== undefined ? title : existing.title;
   const nextDescription = description !== undefined ? description : existing.description;
   const nextLabel = label_color !== undefined ? label_color : existing.label_color;
-  db.prepare('UPDATE cards SET title = ?, description = ?, label_color = ? WHERE id = ?').run(
+  const nextLlmInclude = llm_include !== undefined ? (llm_include ? 1 : 0) : existing.llm_include;
+  db.prepare('UPDATE cards SET title = ?, description = ?, label_color = ?, llm_include = ? WHERE id = ?').run(
     nextTitle,
     nextDescription,
     nextLabel,
+    nextLlmInclude,
     id
   );
   return getCard(id);
@@ -191,6 +201,15 @@ function sanitizeLabelColor(value) {
   return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : '';
 }
 
+function normalizeLlmInclude(value) {
+  if (value === 1 || value === true || value === '1') return 1;
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'true' || v === 'yes' || v === 'on' || v === 'llm') return 1;
+  }
+  return 0;
+}
+
 function importBoard(normalizedColumns, mode = 'append') {
   const columns = Array.isArray(normalizedColumns) ? normalizedColumns : [];
 
@@ -208,7 +227,7 @@ function importBoard(normalizedColumns, mode = 'append') {
 
     const insertColumn = db.prepare('INSERT INTO columns (title, position) VALUES (?, ?)');
     const insertCard = db.prepare(
-      'INSERT INTO cards (column_id, title, description, label_color, position) VALUES (?, ?, ?, ?, ?)'
+      'INSERT INTO cards (column_id, title, description, label_color, position, llm_include) VALUES (?, ?, ?, ?, ?, ?)'
     );
 
     let cardCount = 0;
@@ -230,8 +249,9 @@ function importBoard(normalizedColumns, mode = 'append') {
 
         const description = typeof card.description === 'string' ? card.description : '';
         const labelColor = sanitizeLabelColor(card.label_color);
+        const llmInclude = normalizeLlmInclude(card.llm_include);
 
-        insertCard.run(columnId, cardTitle, description, labelColor, position);
+        insertCard.run(columnId, cardTitle, description, labelColor, position, llmInclude);
         position += 1;
         cardCount += 1;
       }

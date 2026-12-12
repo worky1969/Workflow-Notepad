@@ -135,9 +135,7 @@
                 <span id="export-csv-label">CSV (.csv)</span>
               </button>
             </div>
-            <button type="button" class="btn btn-primary btn-small copy-plan-btn" id="copy-llm-btn">
-              <span id="copy-llm-label">Copy plan for LLM</span>
-            </button>
+
             <span class="field-hint" id="hint-export">
               The LLM plan contains all categories and cards as a compact, structured document.
             </span>
@@ -272,6 +270,16 @@
             <span class="label-preview-text" id="label-preview-text">Preview:</span>
             <span id="label-preview" class="label-preview is-empty">No label</span>
           </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="label-card-llm-visibility">LLM</span>
+          <label class="toggle-row toggle-row-compact" for="card-llm-include-input">
+            <input id="card-llm-include-input" type="checkbox" class="toggle-input">
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span class="toggle-text" id="label-card-llm-include">Include in LLM export</span>
+          </label>
+          <span class="field-hint" id="hint-card-llm-include">When unchecked, this card is omitted from “Copy Plan for LLM” (for human-only notes).</span>
         </div>
 
         <p id="modal-meta" class="modal-meta"></p>

@@ -578,6 +578,7 @@ input, textarea {
   align-items: center;
   gap: 8px;
   min-height: 1px;
+  flex-wrap: wrap;
 }
 
 .card-desc-indicator {
@@ -896,6 +897,28 @@ input, textarea {
   font-size: 12px;
   color: #7a8799;
   min-height: 1.2em;
+}
+
+.card-llm-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #2457b2;
+  background: #eaf2ff;
+  border: 1px solid #c9d9f6;
+  white-space: nowrap;
+}
+
+.card.is-human-only {
+  background: #fcfcfa;
+}
+
+.toggle-row-compact {
+  padding: 2px 0;
 }
 
 .modal-footer {
@@ -1442,6 +1465,16 @@ body.theme-dark .card-delete-btn:hover {
 
 body.theme-dark .card-desc-indicator {
   color: #98aabc;
+}
+
+body.theme-dark .card-llm-indicator {
+  color: #cfe0ff;
+  background: #22324a;
+  border-color: #3f5f8f;
+}
+
+body.theme-dark .card.is-human-only {
+  background: #1a2331;
 }
 
 body.theme-dark .add-card-btn {

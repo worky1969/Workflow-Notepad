@@ -325,7 +325,7 @@
         </div>
         <div>
           <h1>User Manual</h1>
-          <p class="subtitle" id="manual-subtitle">Import, export and LLM planning for your board</p>
+          <p class="subtitle" id="manual-subtitle">Import and export for your board</p>
         </div>
       </div>
       <div class="manual-header-actions">
@@ -351,7 +351,6 @@
           <a href="#export-formats">Export formats</a>
           <a href="#backup-vs-kanban">Backup vs. kanban standard</a>
           <a href="#append-vs-replace">Append vs. replace</a>
-          <a href="#copy-llm-plan">Copy a plan for an LLM</a>
           <a href="#import-steps">Import a file</a>
           <a href="#import-formats">Supported import formats</a>
           <a href="#import-behavior">What is imported</a>
@@ -365,7 +364,7 @@
             <ol>
               <li>Open the board and click <strong>Settings</strong>.</li>
               <li>Scroll down to the <strong>Import &amp; Export</strong> section.</li>
-              <li>Use one of the export buttons to download a file, or click <strong>Copy Plan for LLM</strong>.</li>
+              <li>Use one of the export buttons to download a file.</li>
               <li>To restore or transfer data, choose a file under <strong>Import</strong>, pick a mode and click <strong>Import file</strong>.</li>
             </ol>
             <div class="manual-callout">
@@ -398,18 +397,13 @@
                   </tr>
                   <tr>
                     <td><strong>Markdown (.md)</strong></td>
-                    <td>Readable documentation, notes or version control</td>
-                    <td>Board title, columns and cards with indented descriptions</td>
+                    <td>LLM-ready board snapshot</td>
+                    <td>Board title, columns and only cards marked for LLM (exported as <code>worflow-markdown.md</code>)</td>
                   </tr>
                   <tr>
                     <td><strong>CSV (.csv)</strong></td>
                     <td>Spreadsheets and bulk editing</td>
                     <td>One row per card with column, title, description, label color and position</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Copy Plan for LLM</strong></td>
-                    <td>Giving a complete project specification to a language model</td>
-                    <td>Compact XML-like project plan without internal database IDs</td>
                   </tr>
                 </tbody>
               </table>
@@ -520,30 +514,6 @@ Replace
             </p>
           </section>
 
-          <section class="manual-panel" id="copy-llm-plan">
-            <h2>Copy a plan for an LLM</h2>
-            <p>
-              The <strong>Copy Plan for LLM</strong> button fetches a structured project plan and
-              writes it directly to your clipboard. A short <strong>Copied!</strong> confirmation
-              appears on the button.
-            </p>
-            <p>The plan groups the board into categories and cards. It contains:</p>
-            <ul>
-              <li>the board title and subtitle as context,</li>
-              <li>category names and indices,</li>
-              <li>card titles, descriptions and labels,</li>
-              <li>no internal database IDs.</li>
-            </ul>
-            <p>
-              Paste the copied plan into your language model together with your instruction, for
-              example: “Turn this plan into a detailed implementation checklist.”
-            </p>
-            <div class="manual-callout">
-              <strong>Note:</strong> the clipboard API may require a secure context such as
-              <code>https://</code> or <code>localhost</code>, depending on your browser. If copying
-              is blocked, allow clipboard access for the page and try again.
-            </div>
-          </section>
 
           <section class="manual-panel" id="import-steps">
             <h2>Import a file</h2>
@@ -682,7 +652,7 @@ Done;Publish;Go live;#2ecc71;0</code></pre>
             document.title = 'User Manual – ' + boardTitle;
             var subtitle = document.getElementById('manual-subtitle');
             if (subtitle) {
-              subtitle.textContent = 'Import, export and LLM planning for ' + boardTitle;
+              subtitle.textContent = 'Import and export for ' + boardTitle;
             }
           }
         })

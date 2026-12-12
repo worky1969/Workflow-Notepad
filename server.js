@@ -135,6 +135,25 @@ function extractCardLabelColor(card) {
   return '';
 }
 
+function normalizeLlmIncludeValue(value) {
+  if (value === 1 || value === true || value === '1') return 1;
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'true' || v === 'yes' || v === 'on' || v === 'llm') return 1;
+  }
+  return 0;
+}
+
+function extractCardLlmInclude(card) {
+  // Default to NOT included for LLM unless explicitly marked.
+  if (!card || typeof card !== 'object') return 0;
+  if (card.llm_include !== undefined) return normalizeLlmIncludeValue(card.llm_include);
+  if (card.llmInclude !== undefined) return normalizeLlmIncludeValue(card.llmInclude);
+  if (card.for_llm !== undefined) return normalizeLlmIncludeValue(card.for_llm);
+  if (card.forLlm !== undefined) return normalizeLlmIncludeValue(card.forLlm);
+  return 0;
+}
+
 function sortByPosition(items) {
   return items
     .map((item, index) => ({ item, index }))
@@ -169,7 +188,8 @@ function normalizeNativeColumns(columns) {
         cards.push({
           title: cardTitle,
           description: typeof card.description === 'string' ? card.description : '',
-          label_color: extractCardLabelColor(card)
+          label_color: extractCardLabelColor(card),
+          llm_include: extractCardLlmInclude(card)
         });
       }
     }
@@ -226,7 +246,8 @@ function normalizeForeignBoard(data) {
     columns[listIndexById.get(listId)].cards.push({
       title,
       description,
-      label_color: extractCardLabelColor(card)
+      label_color: extractCardLabelColor(card),
+      llm_include: extractCardLlmInclude(card)
     });
   }
 
@@ -286,12 +307,14 @@ function parseLlmPlan(text) {
       const title = titleMatch ? decodeXmlEntities(stripCdata(titleMatch[1])).trim() : '';
       if (!title) continue;
 
+      const llmAttr = getXmlAttribute(cardAttributes, 'llm_include') || getXmlAttribute(cardAttributes, 'for_llm');
       cards.push({
         title,
         description: descriptionMatch
           ? decodeXmlEntities(stripCdata(descriptionMatch[1])).trim()
           : '',
-        label_color: normalizeImportedColor(getXmlAttribute(cardAttributes, 'label'))
+        label_color: normalizeImportedColor(getXmlAttribute(cardAttributes, 'label')),
+        llm_include: llmAttr === '' ? 0 : normalizeLlmIncludeValue(llmAttr)
       });
     }
 
@@ -377,7 +400,11 @@ function parseCsvBoard(text) {
     color: 'labelColor',
     farbe: 'labelColor',
     position: 'position',
-    pos: 'position'
+    pos: 'position',
+    llminclude: 'llmInclude',
+    llm_include: 'llmInclude',
+    forllm: 'llmInclude',
+    for_llm: 'llmInclude'
   };
 
   const normalizedHeader = rows[0].map((cell) =>
@@ -417,10 +444,12 @@ function parseCsvBoard(text) {
       order.push(columnName);
     }
 
+    const llmRaw = cellAt(cells, 'llmInclude');
     groups.get(columnName).push({
       title,
       description: cellAt(cells, 'description'),
-      label_color: normalizeImportedColor(cellAt(cells, 'labelColor'))
+      label_color: normalizeImportedColor(cellAt(cells, 'labelColor')),
+      llm_include: llmRaw === '' ? 0 : normalizeLlmIncludeValue(llmRaw)
     });
   }
 
@@ -476,6 +505,7 @@ function buildKanbanJsonExport() {
         desc: card.description || '',
         closed: false,
         pos: cardIndex,
+        llm_include: card.llm_include ? 1 : 0,
         labels: card.label_color
           ? [{ id: `label-${columnIndex + 1}-${cardIndex + 1}`, name: '', color: card.label_color }]
           : []
@@ -489,9 +519,17 @@ function buildKanbanJsonExport() {
 function buildMarkdownExport() {
   const config = readConfig();
   const columns = db.getBoard();
+  // Only include cards marked for LLM consumption
+  const llmColumns = columns
+    .map((col) => ({
+      ...col,
+      cards: col.cards.filter((card) => card.llm_include)
+    }))
+    .filter((col) => col.cards.length > 0);
+
   const lines = [`# ${getBoardTitle(config)}`, ''];
 
-  for (const column of columns) {
+  for (const column of llmColumns) {
     lines.push(`## ${column.title}`, '');
 
     for (const card of column.cards) {
@@ -511,7 +549,7 @@ function buildMarkdownExport() {
 
 function buildCsvExport() {
   const columns = db.getBoard();
-  const rows = [['Column', 'Title', 'Description', 'LabelColor', 'Position']];
+  const rows = [['Column', 'Title', 'Description', 'LabelColor', 'Position', 'LlmInclude']];
 
   for (const column of columns) {
     column.cards.forEach((card, cardIndex) => {
@@ -520,7 +558,8 @@ function buildCsvExport() {
         card.title,
         card.description || '',
         card.label_color || '',
-        typeof card.position === 'number' ? card.position : cardIndex
+        typeof card.position === 'number' ? card.position : cardIndex,
+        card.llm_include ? 1 : 0
       ]);
     });
   }
@@ -532,7 +571,16 @@ function buildCsvExport() {
 function buildLlmExport() {
   const config = readConfig();
   const columns = db.getBoard();
-  const cardCount = columns.reduce((total, column) => total + column.cards.length, 0);
+  // Only include cards marked for LLM consumption
+  const llmColumns = columns
+    .map((col) => ({
+      ...col,
+      cards: col.cards.filter((card) => card.llm_include)
+    }))
+    .filter((col) => col.cards.length > 0);
+
+  const cardCount = llmColumns.reduce((total, column) => total + column.cards.length, 0);
+  const totalCardCount = columns.reduce((total, column) => total + column.cards.length, 0);
   const lines = [
     '<project_plan>',
     '<context>',
@@ -543,12 +591,13 @@ function buildLlmExport() {
     lines.push(`  <subtitle>${xmlEscape(config.subtitle)}</subtitle>`);
   }
   lines.push(
-    `  <category_count>${columns.length}</category_count>`,
+    `  <category_count>${llmColumns.length}</category_count>`,
     `  <card_count>${cardCount}</card_count>`,
+    `  <note>Only cards marked for LLM are included. ${cardCount} of ${totalCardCount} cards exported.</note>`,
     '</context>'
   );
 
-  columns.forEach((column, columnIndex) => {
+  llmColumns.forEach((column, columnIndex) => {
     lines.push(`  <category index="${columnIndex}" name="${xmlEscape(column.title)}">`);
 
     column.cards.forEach((card, cardIndex) => {
@@ -740,6 +789,13 @@ app.put('/api/cards/:id', (req, res) => {
       updates.label_color = color;
     }
 
+    if (body.llm_include !== undefined) {
+      if (typeof body.llm_include !== 'boolean' && body.llm_include !== 0 && body.llm_include !== 1) {
+        return res.status(400).json({ error: 'llm_include must be a boolean.' });
+      }
+      updates.llm_include = body.llm_include ? 1 : 0;
+    }
+
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: 'No valid fields to update.' });
     }
@@ -813,7 +869,7 @@ app.get('/api/export/:format', (req, res) => {
       return sendDownload(
         res,
         'text/markdown; charset=utf-8',
-        'workflow-notepad.md',
+        'worflow-markdown.md',
         buildMarkdownExport()
       );
     }

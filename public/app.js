@@ -49,6 +49,11 @@
       noLabel: 'Kein Label',
       preview: 'Vorschau:',
       labelPreview: 'Label',
+      llmSectionLabel: 'LLM',
+      llmInclude: 'Für LLM-Export einbeziehen',
+      llmIncludeHint: 'Wenn deaktiviert, wird diese Karte beim LLM-Plan-Export ausgelassen (für rein menschliche Notizen). Der Markdown-Export enthält alle Karten.',
+      llmBadge: 'LLM',
+      llmBadgeTitle: 'Diese Karte wird in den LLM-/Markdown-Export aufgenommen',
       deleteCard: 'Karte löschen',
       addCard: 'Karte hinzufügen',
       cardTitlePrompt: 'Titel der Karte eingeben ...',
@@ -101,17 +106,13 @@
       settingsAria: 'Einstellungen öffnen',
       manualLink: 'Benutzerhandbuch öffnen',
       importExportTitle: 'Import & Export',
-      importExportHint: 'Übertrage dein Board zwischen Werkzeugen oder übergib es an ein Sprachmodell.',
+      importExportHint: 'Übertrage dein Board als Datei (Backup, Standardformat oder Markdown/CSV).',
       exportSection: 'Exportieren',
       exportJson: 'Backup (JSON)',
       exportKanban: 'Kanban-Standard (JSON)',
       exportMarkdown: 'Markdown (.md)',
       exportCsv: 'CSV (.csv)',
-      copyPlan: 'Für LLM kopieren',
-      copied: 'Kopiert!',
-      copyPlanSuccess: 'Projektplan in die Zwischenablage kopiert.',
-      copyPlanError: 'Kopieren fehlgeschlagen: ',
-      exportHint: 'Der LLM-Plan enthält alle Kategorien und Karten als kompaktes, strukturiertes Dokument.',
+      exportHint: 'Der Markdown-Export enthält nur Karten, die für das LLM markiert sind (ohne „Nur Mensch“-Notizen).',
       importSection: 'Importieren',
       importModeLabel: 'Import-Modus',
       importAppend: 'An bestehendes Board anhängen',
@@ -159,6 +160,11 @@
       noLabel: 'No label',
       preview: 'Preview:',
       labelPreview: 'Label',
+      llmSectionLabel: 'LLM',
+      llmInclude: 'Include in LLM export',
+      llmIncludeHint: 'When unchecked, this card is omitted from the LLM plan export (for human-only notes). The Markdown export includes all cards.',
+      llmBadge: 'LLM',
+      llmBadgeTitle: 'This card is included in LLM/Markdown export',
       deleteCard: 'Delete card',
       addCard: 'Add card',
       cardTitlePrompt: 'Enter a card title ...',
@@ -211,17 +217,13 @@
       settingsAria: 'Open settings',
       manualLink: 'Open user manual',
       importExportTitle: 'Import & Export',
-      importExportHint: 'Move your board between tools or hand it to a language model.',
+      importExportHint: 'Move your board as files (backup, standard format, or Markdown/CSV).',
       exportSection: 'Export',
       exportJson: 'Backup (JSON)',
       exportKanban: 'Kanban standard (JSON)',
       exportMarkdown: 'Markdown (.md)',
       exportCsv: 'CSV (.csv)',
-      copyPlan: 'Copy Plan for LLM',
-      copied: 'Copied!',
-      copyPlanSuccess: 'Project plan copied to the clipboard.',
-      copyPlanError: 'Copy failed: ',
-      exportHint: 'The LLM plan contains all categories and cards as a compact, structured document.',
+      exportHint: 'The Markdown export includes only cards marked for the LLM (no human-only notes).',
       importSection: 'Import',
       importModeLabel: 'Import mode',
       importAppend: 'Append to current board',
@@ -334,6 +336,7 @@
   const cardTitleInput = document.getElementById('card-title-input');
   const cardDescInput = document.getElementById('card-desc-input');
   const cardColorInput = document.getElementById('card-color-input');
+  const cardLlmIncludeInput = document.getElementById('card-llm-include-input');
   const labelSwatchesEl = document.getElementById('label-swatches');
   const labelPreview = document.getElementById('label-preview');
   const modalMeta = document.getElementById('modal-meta');
@@ -359,7 +362,6 @@
   const exportKanbanBtn = document.getElementById('export-kanban-btn');
   const exportMarkdownBtn = document.getElementById('export-markdown-btn');
   const exportCsvBtn = document.getElementById('export-csv-btn');
-  const copyLlmBtn = document.getElementById('copy-llm-btn');
   const importFileInput = document.getElementById('import-file-input');
   const importModeInputs = Array.from(document.querySelectorAll('input[name="import-mode"]'));
   const importBtn = document.getElementById('import-btn');
@@ -456,7 +458,7 @@
     setText('export-kanban-label', t('exportKanban'));
     setText('export-markdown-label', t('exportMarkdown'));
     setText('export-csv-label', t('exportCsv'));
-    setText('copy-llm-label', t('copyPlan'));
+
     setText('hint-export', t('exportHint'));
     setText('label-import', t('importSection'));
     setText('label-import-mode', t('importModeLabel'));
@@ -481,6 +483,9 @@
     setText('label-custom-color', t('customColor'));
     setText('clear-color-btn', t('noLabel'));
     setText('label-preview-text', t('preview'));
+    setText('label-card-llm-visibility', t('llmSectionLabel'));
+    setText('label-card-llm-include', t('llmInclude'));
+    setText('hint-card-llm-include', t('llmIncludeHint'));
     setText('delete-card-btn', t('deleteCard'));
     setText('cancel-modal-btn', t('cancel'));
     setText('save-card-btn', t('save'));
@@ -905,20 +910,36 @@
     el.appendChild(label);
     el.appendChild(top);
 
-    // Description indicator
-    if (card.description && card.description.trim() !== '') {
+    // Meta indicators (description / LLM)
+    const hasDescription = card.description && card.description.trim() !== '';
+    const isLlm = card.llm_include !== 0;
+    if (hasDescription || isLlm) {
       const meta = document.createElement('div');
       meta.className = 'card-meta';
 
-      const desc = document.createElement('span');
-      desc.className = 'card-desc-indicator';
-      desc.title = t('hasDescription');
-      desc.innerHTML =
-        '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v7a1.5 1.5 0 0 1-1.5 1.5H6l-2.2 1.8A.75.75 0 0 1 2.5 13v-1A1.5 1.5 0 0 1 2 10.5v-7Zm2 .5v1h8V4H4Zm0 2.5v1h8v-1H4Zm0 2.5v1h5v-1H4Z"/></svg>' +
-        '<span>' + t('description') + '</span>';
+      if (hasDescription) {
+        const desc = document.createElement('span');
+        desc.className = 'card-desc-indicator';
+        desc.title = t('hasDescription');
+        desc.innerHTML =
+          '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v7a1.5 1.5 0 0 1-1.5 1.5H6l-2.2 1.8A.75.75 0 0 1 2.5 13v-1A1.5 1.5 0 0 1 2 10.5v-7Zm2 .5v1h8V4H4Zm0 2.5v1h8v-1H4Zm0 2.5v1h5v-1H4Z"/></svg>' +
+          '<span>' + t('description') + '</span>';
+        meta.appendChild(desc);
+      }
 
-      meta.appendChild(desc);
+      if (isLlm) {
+        const llm = document.createElement('span');
+        llm.className = 'card-llm-indicator';
+        llm.title = t('llmBadgeTitle');
+        llm.textContent = t('llmBadge');
+        meta.appendChild(llm);
+      }
+
       el.appendChild(meta);
+    }
+
+    if (!isLlm) {
+      el.classList.add('is-human-only');
     }
 
     return el;
@@ -1456,6 +1477,8 @@
     modalTitleDisplay.textContent = card.title || t('editCard');
     cardTitleInput.value = card.title || '';
     cardDescInput.value = card.description || '';
+    // Default to NOT included for LLM unless explicitly enabled.
+    if (cardLlmIncludeInput) cardLlmIncludeInput.checked = card.llm_include === 1;
 
     setSelectedLabelColor(card.label_color || '');
 
@@ -1491,6 +1514,7 @@
     const title = cardTitleInput.value.trim();
     const description = cardDescInput.value;
     const label_color = selectedLabelColor;
+    const llm_include = cardLlmIncludeInput ? !!cardLlmIncludeInput.checked : false;
 
     if (!title) {
       setStatus(t('emptyCardTitleSave'), 'error');
@@ -1504,7 +1528,7 @@
     try {
       await api(`/api/cards/${activeCardId}`, {
         method: 'PUT',
-        body: JSON.stringify({ title, description, label_color })
+        body: JSON.stringify({ title, description, label_color, llm_include })
       });
       setStatus(t('cardSaved'), 'success');
       closeCardModal();
@@ -1610,25 +1634,6 @@
     if (!copied) throw new Error('Clipboard is not available.');
   }
 
-  async function handleCopyLlmPlan() {
-    const label = document.getElementById('copy-llm-label');
-    copyLlmBtn.disabled = true;
-    try {
-      const plan = await api('/api/export/llm');
-      await copyTextToClipboard(String(plan));
-      if (label) label.textContent = t('copied');
-      setStatus(t('copyPlanSuccess'), 'success');
-      setTimeout(() => {
-        if (label) label.textContent = t('copyPlan');
-      }, 1600);
-    } catch (err) {
-      console.error(err);
-      if (label) label.textContent = t('copyPlan');
-      setStatus(t('copyPlanError') + err.message, 'error');
-    } finally {
-      copyLlmBtn.disabled = false;
-    }
-  }
 
   function getSelectedImportMode() {
     const checked = importModeInputs.find((input) => input.checked);
@@ -1763,7 +1768,7 @@
     exportKanbanBtn.addEventListener('click', () => downloadExport('kanban-json'));
     exportMarkdownBtn.addEventListener('click', () => downloadExport('markdown'));
     exportCsvBtn.addEventListener('click', () => downloadExport('csv'));
-    copyLlmBtn.addEventListener('click', handleCopyLlmPlan);
+
     importBtn.addEventListener('click', handleImportFile);
     importFileInput.addEventListener('change', () => setImportFeedback(''));
 
