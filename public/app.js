@@ -98,7 +98,31 @@
       description: 'Beschreibung',
       columnMeta: (name, id) => `Spalte: ${name} · ID: ${id}`,
       settingsSaved: 'Einstellungen gespeichert.',
-      settingsAria: 'Einstellungen öffnen'
+      settingsAria: 'Einstellungen öffnen',
+      manualLink: 'Benutzerhandbuch öffnen',
+      importExportTitle: 'Import & Export',
+      importExportHint: 'Übertrage dein Board zwischen Werkzeugen oder übergib es an ein Sprachmodell.',
+      exportSection: 'Exportieren',
+      exportJson: 'Backup (JSON)',
+      exportKanban: 'Kanban-Standard (JSON)',
+      exportMarkdown: 'Markdown (.md)',
+      exportCsv: 'CSV (.csv)',
+      copyPlan: 'Für LLM kopieren',
+      copied: 'Kopiert!',
+      copyPlanSuccess: 'Projektplan in die Zwischenablage kopiert.',
+      copyPlanError: 'Kopieren fehlgeschlagen: ',
+      exportHint: 'Der LLM-Plan enthält alle Kategorien und Karten als kompaktes, strukturiertes Dokument.',
+      importSection: 'Importieren',
+      importModeLabel: 'Import-Modus',
+      importAppend: 'An bestehendes Board anhängen',
+      importReplace: 'Aktuelles Board ersetzen',
+      importButton: 'Datei importieren',
+      importHint: 'Unterstützt Backup-JSON, Kanban-JSON, CSV und LLM-Plan-XML. Das Ersetzen des Boards kann nicht rückgängig gemacht werden.',
+      importNoFile: 'Bitte eine Datei auswählen.',
+      importInvalidJson: 'Die JSON-Datei ist ungültig.',
+      importReplaceConfirm: 'Aktuelles Board wirklich ersetzen?\n\nAlle bestehenden Spalten und Karten werden gelöscht.',
+      importSuccess: (columns, cards) => `Import erfolgreich: ${columns} Spalte(n), ${cards} Karte(n).`,
+      importError: 'Import fehlgeschlagen: '
     },
     en: {
       defaultBoardTitle: 'My Board',
@@ -184,7 +208,31 @@
       description: 'Description',
       columnMeta: (name, id) => `Column: ${name} · ID: ${id}`,
       settingsSaved: 'Settings saved.',
-      settingsAria: 'Open settings'
+      settingsAria: 'Open settings',
+      manualLink: 'Open user manual',
+      importExportTitle: 'Import & Export',
+      importExportHint: 'Move your board between tools or hand it to a language model.',
+      exportSection: 'Export',
+      exportJson: 'Backup (JSON)',
+      exportKanban: 'Kanban standard (JSON)',
+      exportMarkdown: 'Markdown (.md)',
+      exportCsv: 'CSV (.csv)',
+      copyPlan: 'Copy Plan for LLM',
+      copied: 'Copied!',
+      copyPlanSuccess: 'Project plan copied to the clipboard.',
+      copyPlanError: 'Copy failed: ',
+      exportHint: 'The LLM plan contains all categories and cards as a compact, structured document.',
+      importSection: 'Import',
+      importModeLabel: 'Import mode',
+      importAppend: 'Append to current board',
+      importReplace: 'Replace current board',
+      importButton: 'Import file',
+      importHint: 'Supports backup JSON, kanban JSON, CSV and LLM plan XML. Replacing the board cannot be undone.',
+      importNoFile: 'Please choose a file first.',
+      importInvalidJson: 'The JSON file is invalid.',
+      importReplaceConfirm: 'Really replace the current board?\n\nAll existing columns and cards will be deleted.',
+      importSuccess: (columns, cards) => `Import complete: ${columns} column(s), ${cards} card(s).`,
+      importError: 'Import failed: '
     }
   };
 
@@ -306,6 +354,17 @@
   const settingLanguageInput = document.getElementById('setting-language');
   const themeRadioInputs = Array.from(document.querySelectorAll('input[name="theme"]'));
 
+  // Import / export refs
+  const exportJsonBtn = document.getElementById('export-json-btn');
+  const exportKanbanBtn = document.getElementById('export-kanban-btn');
+  const exportMarkdownBtn = document.getElementById('export-markdown-btn');
+  const exportCsvBtn = document.getElementById('export-csv-btn');
+  const copyLlmBtn = document.getElementById('copy-llm-btn');
+  const importFileInput = document.getElementById('import-file-input');
+  const importModeInputs = Array.from(document.querySelectorAll('input[name="import-mode"]'));
+  const importBtn = document.getElementById('import-btn');
+  const importFeedback = document.getElementById('import-feedback');
+
   // New column modal refs
   const columnModal = document.getElementById('column-modal');
   const columnForm = document.getElementById('column-form');
@@ -387,6 +446,24 @@
     setText('settings-note', t('settingsNote'));
     setText('settings-cancel-btn', t('cancel'));
     setText('settings-save-btn', t('save'));
+    setText('manual-link', t('manualLink'));
+
+    // Import / export section
+    setText('settings-data-title', t('importExportTitle'));
+    setText('settings-data-hint', t('importExportHint'));
+    setText('label-export', t('exportSection'));
+    setText('export-json-label', t('exportJson'));
+    setText('export-kanban-label', t('exportKanban'));
+    setText('export-markdown-label', t('exportMarkdown'));
+    setText('export-csv-label', t('exportCsv'));
+    setText('copy-llm-label', t('copyPlan'));
+    setText('hint-export', t('exportHint'));
+    setText('label-import', t('importSection'));
+    setText('label-import-mode', t('importModeLabel'));
+    setText('label-import-append', t('importAppend'));
+    setText('label-import-replace', t('importReplace'));
+    setText('import-btn-label', t('importButton'));
+    setText('hint-import', t('importHint'));
 
     const closeSettings = document.getElementById('settings-close-x');
     if (closeSettings) {
@@ -1479,6 +1556,7 @@
     themeRadioInputs.forEach((input) => {
       input.checked = input.value === (settings.theme || 'light');
     });
+    setImportFeedback('');
 
     if (typeof settingsModal.showModal === 'function') {
       settingsModal.showModal();
@@ -1494,6 +1572,135 @@
       settingsModal.close();
     } else {
       settingsModal.removeAttribute('open');
+    }
+  }
+
+  // ---------------------------
+  // Import / export
+  // ---------------------------
+  function downloadExport(format) {
+    const link = document.createElement('a');
+    link.href = `/api/export/${format}`;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (err) {
+        console.warn('Clipboard API failed, using fallback:', err);
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-1000px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    if (!copied) throw new Error('Clipboard is not available.');
+  }
+
+  async function handleCopyLlmPlan() {
+    const label = document.getElementById('copy-llm-label');
+    copyLlmBtn.disabled = true;
+    try {
+      const plan = await api('/api/export/llm');
+      await copyTextToClipboard(String(plan));
+      if (label) label.textContent = t('copied');
+      setStatus(t('copyPlanSuccess'), 'success');
+      setTimeout(() => {
+        if (label) label.textContent = t('copyPlan');
+      }, 1600);
+    } catch (err) {
+      console.error(err);
+      if (label) label.textContent = t('copyPlan');
+      setStatus(t('copyPlanError') + err.message, 'error');
+    } finally {
+      copyLlmBtn.disabled = false;
+    }
+  }
+
+  function getSelectedImportMode() {
+    const checked = importModeInputs.find((input) => input.checked);
+    return checked && checked.value === 'replace' ? 'replace' : 'append';
+  }
+
+  function setImportFeedback(message, type) {
+    if (!importFeedback) return;
+    importFeedback.textContent = message || '';
+    importFeedback.className = 'import-feedback' + (type ? ' ' + type : '');
+  }
+
+  function readFileText(file) {
+    if (typeof file.text === 'function') return file.text();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('Could not read file.'));
+      reader.readAsText(file);
+    });
+  }
+
+  async function handleImportFile() {
+    const file = importFileInput.files && importFileInput.files[0];
+    if (!file) {
+      setImportFeedback(t('importNoFile'), 'error');
+      setStatus(t('importNoFile'), 'error');
+      importFileInput.focus();
+      return;
+    }
+
+    const mode = getSelectedImportMode();
+    if (mode === 'replace' && !window.confirm(t('importReplaceConfirm'))) {
+      return;
+    }
+
+    importBtn.disabled = true;
+    setImportFeedback('');
+    try {
+      const raw = await readFileText(file);
+      const trimmed = raw.replace(/^\uFEFF/, '').trim();
+      let data = raw;
+
+      if (/\.json$/i.test(file.name) || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          data = JSON.parse(trimmed);
+        } catch (err) {
+          throw new Error(t('importInvalidJson'));
+        }
+      }
+
+      const result = await api('/api/import', {
+        method: 'POST',
+        body: JSON.stringify({ data, mode })
+      });
+
+      if (mode === 'replace') {
+        settings = await loadSettings();
+        applySettings();
+      }
+
+      importFileInput.value = '';
+      setImportFeedback('');
+      closeSettingsModal();
+      setStatus(t('importSuccess', result.columns || 0, result.cards || 0), 'success');
+      await loadBoard(false);
+    } catch (err) {
+      console.error(err);
+      setImportFeedback(t('importError') + err.message, 'error');
+      setStatus(t('importError') + err.message, 'error');
+    } finally {
+      importBtn.disabled = false;
     }
   }
 
@@ -1551,6 +1758,14 @@
     settingsCloseX.addEventListener('click', closeSettingsModal);
     settingsCancelBtn.addEventListener('click', closeSettingsModal);
     settingsModal.addEventListener('click', handleSettingsBackdropClick);
+
+    exportJsonBtn.addEventListener('click', () => downloadExport('json'));
+    exportKanbanBtn.addEventListener('click', () => downloadExport('kanban-json'));
+    exportMarkdownBtn.addEventListener('click', () => downloadExport('markdown'));
+    exportCsvBtn.addEventListener('click', () => downloadExport('csv'));
+    copyLlmBtn.addEventListener('click', handleCopyLlmPlan);
+    importBtn.addEventListener('click', handleImportFile);
+    importFileInput.addEventListener('change', () => setImportFeedback(''));
 
     cardForm.addEventListener('submit', handleSaveCard);
     modalCloseX.addEventListener('click', closeCardModal);

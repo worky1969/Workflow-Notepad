@@ -110,10 +110,92 @@
             </label>
           </div>
         </div>
+
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <h3 class="settings-section-title" id="settings-data-title">Import &amp; Export</h3>
+            <p class="settings-section-hint" id="settings-data-hint">
+              Move your board between tools or hand it to a language model.
+            </p>
+          </div>
+
+          <div class="settings-subsection">
+            <span class="field-label" id="label-export">Export</span>
+            <div class="export-grid">
+              <button type="button" class="btn btn-secondary btn-small export-btn" id="export-json-btn">
+                <span id="export-json-label">Backup (JSON)</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-small export-btn" id="export-kanban-btn">
+                <span id="export-kanban-label">Kanban standard (JSON)</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-small export-btn" id="export-markdown-btn">
+                <span id="export-markdown-label">Markdown (.md)</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-small export-btn" id="export-csv-btn">
+                <span id="export-csv-label">CSV (.csv)</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-primary btn-small copy-plan-btn" id="copy-llm-btn">
+              <span id="copy-llm-label">Copy plan for LLM</span>
+            </button>
+            <span class="field-hint" id="hint-export">
+              The LLM plan contains all categories and cards as a compact, structured document.
+            </span>
+          </div>
+
+          <div class="settings-subsection">
+            <span class="field-label" id="label-import">Import</span>
+            <input
+              id="import-file-input"
+              class="input file-input"
+              type="file"
+              accept=".json,.csv,.xml,.txt"
+              aria-describedby="hint-import"
+            >
+            <div class="import-mode" role="radiogroup" aria-labelledby="label-import-mode">
+              <span class="field-label" id="label-import-mode">Import mode</span>
+              <label class="toggle-row">
+                <input
+                  type="radio"
+                  id="import-mode-append"
+                  name="import-mode"
+                  value="append"
+                  class="toggle-input"
+                  checked
+                >
+                <span class="toggle-switch" aria-hidden="true"></span>
+                <span class="toggle-text" id="label-import-append">Append to current board</span>
+              </label>
+              <label class="toggle-row">
+                <input
+                  type="radio"
+                  id="import-mode-replace"
+                  name="import-mode"
+                  value="replace"
+                  class="toggle-input"
+                >
+                <span class="toggle-switch" aria-hidden="true"></span>
+                <span class="toggle-text" id="label-import-replace">Replace current board</span>
+              </label>
+            </div>
+            <button type="button" class="btn btn-secondary btn-small import-btn" id="import-btn">
+              <span id="import-btn-label">Import file</span>
+            </button>
+            <p class="import-feedback" id="import-feedback" role="alert" aria-live="polite"></p>
+            <span class="field-hint" id="hint-import">
+              Supports backup JSON, kanban JSON, CSV and LLM plan XML. Replacing the board cannot be undone.
+            </span>
+          </div>
+        </div>
       </div>
 
       <div class="modal-footer settings-footer">
-        <p class="settings-note" id="settings-note">Settings are stored in a config file on the server.</p>
+        <div class="settings-note-wrap">
+          <p class="settings-note" id="settings-note">Settings are stored in a config file on the server.</p>
+          <a class="manual-link" id="manual-link" href="/manual.html" target="_blank" rel="noopener">
+            Open user manual
+          </a>
+        </div>
         <div class="modal-footer-right">
           <button type="button" id="settings-cancel-btn" class="btn btn-secondary">Cancel</button>
           <button type="submit" id="settings-save-btn" class="btn btn-primary">Save</button>

@@ -184,6 +184,65 @@ function deleteCard(id) {
   return true;
 }
 
+function sanitizeLabelColor(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (trimmed === '') return '';
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : '';
+}
+
+function importBoard(normalizedColumns, mode = 'append') {
+  const columns = Array.isArray(normalizedColumns) ? normalizedColumns : [];
+
+  const tx = db.transaction(() => {
+    let startPosition = 0;
+
+    if (mode === 'replace') {
+      db.prepare('DELETE FROM cards').run();
+      db.prepare('DELETE FROM columns').run();
+      db.prepare("DELETE FROM sqlite_sequence WHERE name IN ('cards', 'columns')").run();
+    } else {
+      const posRow = db.prepare('SELECT COALESCE(MAX(position), -1) AS maxPos FROM columns').get();
+      startPosition = posRow.maxPos + 1;
+    }
+
+    const insertColumn = db.prepare('INSERT INTO columns (title, position) VALUES (?, ?)');
+    const insertCard = db.prepare(
+      'INSERT INTO cards (column_id, title, description, label_color, position) VALUES (?, ?, ?, ?, ?)'
+    );
+
+    let cardCount = 0;
+
+    columns.forEach((column, columnIndex) => {
+      const title =
+        column && typeof column.title === 'string' && column.title.trim() !== ''
+          ? column.title.trim()
+          : 'Untitled';
+      const columnId = insertColumn.run(title, startPosition + columnIndex).lastInsertRowid;
+      const cards = column && Array.isArray(column.cards) ? column.cards : [];
+      let position = 0;
+
+      for (const card of cards) {
+        if (!card || typeof card !== 'object') continue;
+        const cardTitle =
+          typeof card.title === 'string' && card.title.trim() !== '' ? card.title.trim() : '';
+        if (!cardTitle) continue;
+
+        const description = typeof card.description === 'string' ? card.description : '';
+        const labelColor = sanitizeLabelColor(card.label_color);
+
+        insertCard.run(columnId, cardTitle, description, labelColor, position);
+        position += 1;
+        cardCount += 1;
+      }
+    });
+
+    return { columns: columns.length, cards: cardCount };
+  });
+
+  return tx();
+}
+
 function moveCard(id, targetColumnId, targetPosition) {
   const tx = db.transaction(() => {
     const card = getCard(id);
@@ -242,5 +301,6 @@ module.exports = {
   getCard,
   updateCard,
   deleteCard,
-  moveCard
+  moveCard,
+  importBoard
 };

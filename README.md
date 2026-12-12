@@ -18,6 +18,9 @@ A small, functional Kanban board built with vanilla HTML, CSS, and JavaScript (n
   - Language: German (de) / English (en)
   - Theme: light / dark
   - Show/hide board title and subtitle
+- Export and import in several brand-neutral formats (see below)
+- One-click **Copy Plan for LLM** to place a structured project plan on the clipboard
+- Built-in English user manual at `/manual.html`
 
 ## Tech Stack
 
@@ -35,6 +38,7 @@ A small, functional Kanban board built with vanilla HTML, CSS, and JavaScript (n
 ├── config.example.json  # Example configuration
 └── public/
     ├── index.html       # Board UI + dialogs
+    ├── manual.html      # English user manual
     ├── style.css        # Styles (light/dark theme)
     └── app.js           # Client-side logic (fetch, rendering, DnD, settings)
 ```
@@ -95,6 +99,27 @@ Notes:
 - `subtitle` can be customized in `config.json` (leave empty to use the default subtitle for the selected language).
 - Settings can also be changed in the app via the **Settings** dialog.
 
+## Import & Export
+
+The **Settings** dialog contains an **Import & Export** section. All downloads use neutral filenames and are sent with `Content-Disposition: attachment`.
+
+| Export | Format | Purpose |
+| --- | --- | --- |
+| Backup | JSON (`workflow-notepad-v1`) | Complete backup and restore, including board configuration |
+| Kanban standard | JSON (`lists` / `cards`) | Portable exchange with other kanban-style tools |
+| Markdown | `.md` | Readable documentation or version control |
+| CSV | `.csv` (UTF-8 BOM, `;` separator) | Spreadsheets and bulk editing |
+| Copy Plan for LLM | XML-like text | Structured project plan for a language model |
+
+Import accepts a file or a `data` payload and auto-detects native backups, kanban JSON, LLM plan XML, and CSV. The `mode` controls what happens to the existing board:
+
+- `append` – adds imported columns after the existing ones. Same-named columns are **not** merged and cards are **not** deduplicated.
+- `replace` – deletes all existing columns and cards first. A native backup also restores its saved configuration after confirmation.
+
+Closed lists and cards are skipped, entries are sorted by position, and color names or hex values are mapped to valid label colors. Request bodies are limited to 10 MB.
+
+A step-by-step guide is available in the app at `/manual.html` (source: [`public/manual.html`](public/manual.html)).
+
 ## API Endpoints
 
 - `GET /api/board` – get columns with cards
@@ -107,6 +132,8 @@ Notes:
 - `DELETE /api/cards/:id` – delete card
 - `GET /api/config` – read config
 - `PUT /api/config` – update config
+- `GET /api/export/:format` – export board as `json`, `kanban-json`, `markdown` (`md`), `csv`, or `llm`
+- `POST /api/import` – import board data (`{ "data": ..., "mode": "append" | "replace" }`)
 
 ## License
 

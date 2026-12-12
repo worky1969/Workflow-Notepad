@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Manual – Workflow Notepad</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .manual-app {
+      max-width: 1080px;
+    }
+
+    .manual-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .manual-header-actions .btn {
+      text-decoration: none;
+    }
+
+    .manual-main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 32px;
+    }
+
+    .manual-intro,
+    .manual-panel,
+    .manual-toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .manual-intro {
+      padding: 22px 24px;
+    }
+
+    .manual-intro h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .manual-intro p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .manual-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .manual-toc {
+      position: sticky;
+      top: 18px;
+      padding: 18px;
+    }
+
+    .manual-toc-title {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .manual-toc a {
+      display: block;
+      padding: 5px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+
+    .manual-toc a:hover,
+    .manual-toc a:focus-visible {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .manual-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .manual-panel {
+      padding: 22px 24px;
+    }
+
+    .manual-panel h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .manual-panel h3 {
+      margin: 20px 0 8px;
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .manual-panel h3:first-of-type {
+      margin-top: 4px;
+    }
+
+    .manual-panel p,
+    .manual-panel li {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .manual-panel p {
+      margin: 0 0 12px;
+    }
+
+    .manual-panel p:last-child,
+    .manual-panel ul:last-child,
+    .manual-panel ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .manual-panel ul,
+    .manual-panel ol {
+      margin: 0 0 12px;
+      padding-left: 22px;
+    }
+
+    .manual-panel li + li {
+      margin-top: 5px;
+    }
+
+    .manual-panel strong {
+      color: var(--text);
+    }
+
+    .manual-panel code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      font-size: 0.92em;
+    }
+
+    .manual-code {
+      margin: 12px 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    .manual-code code {
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: inherit;
+      white-space: pre;
+    }
+
+    .manual-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .manual-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .manual-table th,
+    .manual-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .manual-table th {
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .manual-table td {
+      color: var(--text-muted);
+    }
+
+    .manual-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .manual-callout {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .manual-callout strong {
+      color: var(--text);
+    }
+
+    .manual-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .manual-compare-card {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+    }
+
+    .manual-compare-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .manual-compare-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .manual-compare-card li {
+      font-size: 13px;
+    }
+
+    .manual-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .manual-footer {
+      margin-top: 4px;
+      padding: 8px 4px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .manual-footer a {
+      color: var(--primary);
+    }
+
+    @media (max-width: 820px) {
+      .manual-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .manual-toc {
+        position: static;
+      }
+
+      .manual-compare {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .manual-panel,
+      .manual-intro {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .manual-header-actions {
+        width: 100%;
+      }
+
+      .manual-header-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app manual-app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>User Manual</h1>
+          <p class="subtitle" id="manual-subtitle">Import, export and LLM planning for your board</p>
+        </div>
+      </div>
+      <div class="manual-header-actions">
+        <a class="btn btn-secondary" href="/">← Back to board</a>
+      </div>
+    </header>
+
+    <main class="manual-main">
+      <section class="manual-intro">
+        <h2>Move your board data safely</h2>
+        <p>
+          Workflow Notepad can export your board as a full backup, as a portable kanban document,
+          as Markdown or CSV, and as a structured plan for a language model. You can also import
+          board data again. This guide explains what each format is for and how append and replace
+          behave.
+        </p>
+      </section>
+
+      <div class="manual-layout">
+        <nav class="manual-toc" aria-label="Manual contents">
+          <p class="manual-toc-title">Contents</p>
+          <a href="#quick-start">Quick start</a>
+          <a href="#export-formats">Export formats</a>
+          <a href="#backup-vs-kanban">Backup vs. kanban standard</a>
+          <a href="#append-vs-replace">Append vs. replace</a>
+          <a href="#copy-llm-plan">Copy a plan for an LLM</a>
+          <a href="#import-steps">Import a file</a>
+          <a href="#import-formats">Supported import formats</a>
+          <a href="#import-behavior">What is imported</a>
+          <a href="#examples">Examples</a>
+          <a href="#troubleshooting">Troubleshooting</a>
+        </nav>
+
+        <div class="manual-content">
+          <section class="manual-panel" id="quick-start">
+            <h2>Quick start</h2>
+            <ol>
+              <li>Open the board and click <strong>Settings</strong>.</li>
+              <li>Scroll down to the <strong>Import &amp; Export</strong> section.</li>
+              <li>Use one of the export buttons to download a file, or click <strong>Copy Plan for LLM</strong>.</li>
+              <li>To restore or transfer data, choose a file under <strong>Import</strong>, pick a mode and click <strong>Import file</strong>.</li>
+            </ol>
+            <div class="manual-callout">
+              <strong>Tip:</strong> Download a backup before using <strong>Replace current board</strong>.
+              Replacing the board cannot be undone.
+            </div>
+          </section>
+
+          <section class="manual-panel" id="export-formats">
+            <h2>Export formats</h2>
+            <div class="manual-table-wrap">
+              <table class="manual-table">
+                <thead>
+                  <tr>
+                    <th>Export</th>
+                    <th>Best for</th>
+                    <th>What it contains</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Backup (JSON)</strong></td>
+                    <td>Complete backup and restore in this app</td>
+                    <td>Board configuration, columns, cards, descriptions, label colors and positions</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kanban standard (JSON)</strong></td>
+                    <td>Moving the board to another kanban-style tool</td>
+                    <td>Lists and cards in a portable schema, with generated exchange IDs</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Markdown (.md)</strong></td>
+                    <td>Readable documentation, notes or version control</td>
+                    <td>Board title, columns and cards with indented descriptions</td>
+                  </tr>
+                  <tr>
+                    <td><strong>CSV (.csv)</strong></td>
+                    <td>Spreadsheets and bulk editing</td>
+                    <td>One row per card with column, title, description, label color and position</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Copy Plan for LLM</strong></td>
+                    <td>Giving a complete project specification to a language model</td>
+                    <td>Compact XML-like project plan without internal database IDs</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Every download uses a neutral filename and an attachment header, so your browser saves
+              the file instead of opening it in a new tab. Markdown is export-only; to import board
+              data, use JSON, kanban JSON, CSV or the LLM plan format.
+            </p>
+          </section>
+
+          <section class="manual-panel" id="backup-vs-kanban">
+            <h2>Backup vs. kanban standard</h2>
+            <p>
+              Both are JSON files, but they serve different purposes. The backup preserves the
+              state of this application. The kanban standard contains only portable board data.
+            </p>
+            <div class="manual-table-wrap">
+              <table class="manual-table">
+                <thead>
+                  <tr>
+                    <th>Aspect</th>
+                    <th>Backup (JSON)</th>
+                    <th>Kanban standard (JSON)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Purpose</td>
+                    <td>Full backup and restore</td>
+                    <td>Exchange with other tools</td>
+                  </tr>
+                  <tr>
+                    <td>App configuration</td>
+                    <td>Included</td>
+                    <td>Not included</td>
+                  </tr>
+                  <tr>
+                    <td>Board structure</td>
+                    <td>Nested columns with cards and internal fields</td>
+                    <td>Flat lists and cards connected by <code>idList</code></td>
+                  </tr>
+                  <tr>
+                    <td>Identifiers</td>
+                    <td>Internal database IDs</td>
+                    <td>Generated exchange IDs such as <code>list-1</code></td>
+                  </tr>
+                  <tr>
+                    <td>Labels</td>
+                    <td>Stored as a hex color value</td>
+                    <td>Stored in a <code>labels</code> array</td>
+                  </tr>
+                  <tr>
+                    <td>Restore behavior</td>
+                    <td>Restores board data and, on replace, the configuration</td>
+                    <td>Restores columns and cards, but not app settings</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="manual-callout">
+              <strong>Rule of thumb:</strong> use <strong>Backup</strong> for your own safety net, and
+              <strong>kanban standard</strong> when another tool needs to read the board.
+            </div>
+          </section>
+
+          <section class="manual-panel" id="append-vs-replace">
+            <h2>Append vs. replace</h2>
+            <p>
+              The import mode decides what happens to the board that is already there.
+            </p>
+            <div class="manual-compare">
+              <div class="manual-compare-card">
+                <h3>Append to current board</h3>
+                <ul>
+                  <li>Existing columns and cards stay untouched.</li>
+                  <li>Imported columns are added at the end.</li>
+                  <li>Same-named columns are <strong>not</strong> merged.</li>
+                  <li>Cards are <strong>not</strong> deduplicated.</li>
+                </ul>
+              </div>
+              <div class="manual-compare-card">
+                <h3>Replace current board</h3>
+                <ul>
+                  <li>All existing columns and cards are deleted first.</li>
+                  <li>The imported data becomes the complete board.</li>
+                  <li>A native backup also restores its saved configuration.</li>
+                  <li>You must confirm the action; it cannot be undone.</li>
+                </ul>
+              </div>
+            </div>
+            <h3>Example</h3>
+            <p>Suppose the board already contains a column called <strong>To Do</strong> with card <strong>A</strong>.
+              You import a column also called <strong>To Do</strong> with card <strong>B</strong>.</p>
+            <pre class="manual-code"><code>Append
+├─ To Do (existing)
+│  └─ A
+└─ To Do (imported)
+   └─ B
+
+Replace
+└─ To Do (imported)
+   └─ B</code></pre>
+            <p>
+              Append therefore means “add next to the existing board”, not “merge matching columns”.
+              If you want a clean import without duplicates, use replace or clean up the board
+              afterwards.
+            </p>
+          </section>
+
+          <section class="manual-panel" id="copy-llm-plan">
+            <h2>Copy a plan for an LLM</h2>
+            <p>
+              The <strong>Copy Plan for LLM</strong> button fetches a structured project plan and
+              writes it directly to your clipboard. A short <strong>Copied!</strong> confirmation
+              appears on the button.
+            </p>
+            <p>The plan groups the board into categories and cards. It contains:</p>
+            <ul>
+              <li>the board title and subtitle as context,</li>
+              <li>category names and indices,</li>
+              <li>card titles, descriptions and labels,</li>
+              <li>no internal database IDs.</li>
+            </ul>
+            <p>
+              Paste the copied plan into your language model together with your instruction, for
+              example: “Turn this plan into a detailed implementation checklist.”
+            </p>
+            <div class="manual-callout">
+              <strong>Note:</strong> the clipboard API may require a secure context such as
+              <code>https://</code> or <code>localhost</code>, depending on your browser. If copying
+              is blocked, allow clipboard access for the page and try again.
+            </div>
+          </section>
+
+          <section class="manual-panel" id="import-steps">
+            <h2>Import a file</h2>
+            <ol>
+              <li>Open <strong>Settings</strong> and find the <strong>Import &amp; Export</strong> section.</li>
+              <li>Click the file field and choose a <code>.json</code>, <code>.csv</code>, <code>.xml</code> or <code>.txt</code> file.</li>
+              <li>Select <strong>Append to current board</strong> or <strong>Replace current board</strong>.</li>
+              <li>Click <strong>Import file</strong>.</li>
+              <li>If you chose replace, confirm the warning dialog.</li>
+            </ol>
+            <p>
+              After a successful import, the board reloads immediately and the settings dialog closes.
+              If the file cannot be read or does not contain importable columns, an inline error
+              message appears in the dialog.
+            </p>
+          </section>
+
+          <section class="manual-panel" id="import-formats">
+            <h2>Supported import formats</h2>
+            <p>The format is detected automatically from the file content.</p>
+            <ul>
+              <li><strong>Native backup:</strong> contains a <code>columns</code> array. On replace, a saved <code>config</code> object is applied as well.</li>
+              <li><strong>Kanban standard:</strong> contains <code>lists</code> and <code>cards</code>. Closed lists and cards are skipped, entries are sorted by position, and cards are matched to lists through <code>idList</code>.</li>
+              <li><strong>LLM plan:</strong> text containing <code>&lt;project_plan&gt;</code> and <code>&lt;category&gt;</code> elements.</li>
+              <li><strong>CSV:</strong> semicolon- or comma-separated rows. A UTF-8 byte order mark is accepted.</li>
+              <li><strong>JSON text:</strong> a JSON document may also be supplied inside a text file; it is parsed before detection.</li>
+            </ul>
+            <p>
+              Color names such as <code>green</code>, <code>yellow</code>, <code>red</code>,
+              <code>blue</code>, <code>purple</code> and <code>orange</code> are translated to valid
+              hex values. Hex values are used as-is when they are valid.
+            </p>
+          </section>
+
+          <section class="manual-panel" id="import-behavior">
+            <h2>What is imported</h2>
+            <ul>
+              <li>Column titles and their order.</li>
+              <li>Card titles, descriptions, label colors and card order.</li>
+              <li>Board configuration only from a native backup in replace mode.</li>
+              <li>Closed lists and cards are ignored for the kanban standard format.</li>
+              <li>New internal IDs are generated; imported IDs are not reused.</li>
+              <li>CSV rows are grouped by column name and keep their row order within each column.</li>
+              <li>Same-named columns are not merged in append mode.</li>
+            </ul>
+            <div class="manual-callout">
+              <strong>Before replacing:</strong> export a backup. Replace deletes the current board
+              completely, including all cards and columns.
+            </div>
+          </section>
+
+          <section class="manual-panel" id="examples">
+            <h2>Examples</h2>
+            <h3>CSV</h3>
+            <p>The first row is treated as a header when recognized column names are present.</p>
+            <pre class="manual-code"><code>Column;Title;Description;LabelColor;Position
+To Do;Draft outline;First version;#4f8ef7;0
+To Do;"Review copy";"Check tone, grammar and links";#2ecc71;1
+Done;Publish;Go live;#2ecc71;0</code></pre>
+
+            <h3>LLM plan</h3>
+            <pre class="manual-code"><code>&lt;project_plan&gt;
+  &lt;context&gt;
+    &lt;title&gt;Website relaunch&lt;/title&gt;
+  &lt;/context&gt;
+  &lt;category index="0" name="Planning"&gt;
+    &lt;card index="0" label="#4f8ef7"&gt;
+      &lt;title&gt;Define scope&lt;/title&gt;
+      &lt;description&gt;List goals and non-goals.&lt;/description&gt;
+    &lt;/card&gt;
+  &lt;/category&gt;
+&lt;/project_plan&gt;</code></pre>
+            <p>
+              You can export a ready-made plan from the board and import it again later. That makes
+              the plan format useful both as an LLM prompt and as a lightweight round-trip format.
+            </p>
+          </section>
+
+          <section class="manual-panel" id="troubleshooting">
+            <h2>Troubleshooting</h2>
+            <h3>“No importable columns found”</h3>
+            <p>
+              The file was recognized, but no valid columns or cards were found. Check the structure
+              or the CSV header. A native backup needs a <code>columns</code> array; a kanban file
+              needs <code>lists</code> and <code>cards</code>.
+            </p>
+
+            <h3>“Invalid JSON”</h3>
+            <p>
+              The file starts like JSON but cannot be parsed. Validate it with a JSON viewer or
+              export a fresh backup from the board.
+            </p>
+
+            <h3>“Request body is too large”</h3>
+            <p>
+              Imports are limited to 10 MB. Split very large boards into smaller files or use a
+              native backup instead of an oversized text file.
+            </p>
+
+            <h3>Clipboard does not work</h3>
+            <p>
+              Allow clipboard access for the page or open the app through <code>localhost</code> or
+              <code>https://</code>. The button also has a fallback copy mechanism, but browser
+              security settings can still block it.
+            </p>
+
+            <h3>I replaced the wrong board</h3>
+            <p>
+              Replace cannot be undone by the app. Restore your most recent backup with the
+              <strong>Replace current board</strong> mode.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="manual-footer">
+        <span>Workflow Notepad · User Manual</span>
+        <a href="/">Back to board</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      fetch('/api/config')
+        .then(function (response) { return response.json(); })
+        .then(function (config) {
+          var isDark = config && config.theme === 'dark';
+          document.body.classList.toggle('theme-dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+          var boardTitle = config && typeof config.boardTitle === 'string'
+            ? config.boardTitle.trim()
+            : '';
+          if (boardTitle) {
+            document.title = 'User Manual – ' + boardTitle;
+            var subtitle = document.getElementById('manual-subtitle');
+            if (subtitle) {
+              subtitle.textContent = 'Import, export and LLM planning for ' + boardTitle;
+            }
+          }
+        })
+        .catch(function () {
+          // Keep the default light theme and title when no configuration is available.
+        });
+    })();
+  </script>
+</body>
+</html>
