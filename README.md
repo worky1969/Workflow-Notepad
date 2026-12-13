@@ -15,7 +15,7 @@ A small, functional Kanban board built with vanilla HTML, CSS, and JavaScript (n
 - Persistent storage in a local SQLite database (`workflow.db`)
 - Automatic database creation and seed data on first run
 - Configurable board title, subtitle, language, and theme via `config.json`
-  - Language: German (de) / English (en)
+  - Languages are loaded from separate files in `public/languages/` (English, German, Spanish included; add your own `<code>.conf`)
   - Theme: light / dark
   - Show/hide board title and subtitle
 - Export and import in several brand-neutral formats (see below)
@@ -40,7 +40,8 @@ A small, functional Kanban board built with vanilla HTML, CSS, and JavaScript (n
     ├── index.html       # Board UI + dialogs
     ├── manual.html      # English user manual
     ├── style.css        # Styles (light/dark theme)
-    └── app.js           # Client-side logic (fetch, rendering, DnD, settings)
+    ├── app.js           # Client-side logic (fetch, rendering, DnD, settings)
+    └── languages/       # Translation files (en.conf, de.conf, es.conf, ...)
 ```
 
 Runtime files (created automatically, ignored by git):
@@ -71,7 +72,7 @@ node server.js
 
 Open the app at: http://localhost:3000
 
-On the first start, `workflow.db` is created automatically and seeded with 3 example columns and sample cards.
+On the first start, `workflow.db` is created automatically and seeded with 3 example columns and sample cards. Seed data is only added when the database file is created for the first time; an existing database is never re-seeded, even if you delete all columns.
 
 ### Install on Windows
 
@@ -144,6 +145,26 @@ Notes:
 - `subtitle` can be customized in `config.json` (leave empty to use the default subtitle for the selected language).
 - Settings can also be changed in the app via the **Settings** dialog.
 
+### Languages
+
+All user-interface text lives in `public/languages/`. Each file uses a simple
+`key = value` format with one optional `meta.name` entry for the name shown in
+the language dropdown:
+
+```conf
+meta.name = English
+
+settings = Settings
+cancel = Cancel
+deleteColumnConfirm = Really delete column "{0}"?
+```
+
+To add a language, copy an existing file, rename it to a language code such as
+`fr.conf`, translate the values, and reload the app. The file is detected
+automatically and appears in **Settings → Language**. Use `\n` for line breaks
+and `{0}`, `{1}`, ... for placeholders. If a key is missing, the English text is
+used as a fallback.
+
 ## Import & Export
 
 The **Settings** dialog contains an **Import & Export** section. All downloads use neutral filenames and are sent with `Content-Disposition: attachment`.
@@ -176,6 +197,8 @@ A step-by-step guide is available in the app at `/manual.html` (source: [`public
 - `DELETE /api/cards/:id` – delete card
 - `GET /api/config` – read config
 - `PUT /api/config` – update config
+- `GET /api/languages` – list available languages (`{ code, name }`)
+- `GET /api/languages/:code` – load a language bundle
 - `GET /api/export/:format` – export board as `json`, `kanban-json`, `markdown` (`md`), `csv`, or `llm`
 - `POST /api/import` – import board data (`{ "data": ..., "mode": "append" | "replace" }`)
 

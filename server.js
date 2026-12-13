@@ -6,6 +6,8 @@ const db = require('./database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CONFIG_PATH = path.join(__dirname, 'config.json');
+const LANGUAGES_DIR = path.join(__dirname, 'public', 'languages');
+const LANGUAGE_CODE_PATTERN = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/;
 
 const DEFAULT_CONFIG = {
   boardTitle: '',
@@ -39,7 +41,7 @@ function sanitizeConfig(input) {
   const cfg = input && typeof input === 'object' ? input : {};
   const boardTitle = typeof cfg.boardTitle === 'string' ? cfg.boardTitle.trim().slice(0, 60) : DEFAULT_CONFIG.boardTitle;
   const subtitle = typeof cfg.subtitle === 'string' ? cfg.subtitle.trim().slice(0, 160) : DEFAULT_CONFIG.subtitle;
-  const language = cfg.language === 'de' ? 'de' : 'en';
+  const language = normalizeLanguageCode(cfg.language);
   const theme = cfg.theme === 'dark' ? 'dark' : 'light';
   const showTitle = typeof cfg.showTitle === 'boolean' ? cfg.showTitle : DEFAULT_CONFIG.showTitle;
   const showSubtitle = typeof cfg.showSubtitle === 'boolean' ? cfg.showSubtitle : DEFAULT_CONFIG.showSubtitle;
@@ -51,6 +53,69 @@ function writeConfig(config) {
   const clean = sanitizeConfig(config);
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(clean, null, 2) + '\n', 'utf8');
   return clean;
+}
+
+// ---------------------------------------------------------------------------
+// Language files (public/languages/*.conf)
+// ---------------------------------------------------------------------------
+function parseLanguageConf(text) {
+  const strings = {};
+
+  for (const rawLine of String(text === null || text === undefined ? '' : text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || line.startsWith(';')) continue;
+
+    const separator = line.indexOf('=');
+    if (separator === -1) continue;
+
+    const key = line.slice(0, separator).trim();
+    if (!key) continue;
+
+    const value = line
+      .slice(separator + 1)
+      .trim()
+      .replace(/\\n/g, '\n');
+    strings[key] = value;
+  }
+
+  return strings;
+}
+
+function getLanguageCodes() {
+  try {
+    return fs
+      .readdirSync(LANGUAGES_DIR)
+      .filter((name) => name.toLowerCase().endsWith('.conf'))
+      .map((name) => name.slice(0, -'.conf'.length).toLowerCase())
+      .filter((code) => LANGUAGE_CODE_PATTERN.test(code))
+      .sort();
+  } catch (err) {
+    return [];
+  }
+}
+
+function readLanguageBundle(code) {
+  const normalized = typeof code === 'string' ? code.trim().toLowerCase() : '';
+  if (!LANGUAGE_CODE_PATTERN.test(normalized)) return null;
+
+  const filePath = path.join(LANGUAGES_DIR, `${normalized}.conf`);
+  if (!fs.existsSync(filePath)) return null;
+
+  const strings = parseLanguageConf(fs.readFileSync(filePath, 'utf8'));
+  return {
+    code: normalized,
+    name: strings['meta.name'] || normalized,
+    strings
+  };
+}
+
+function isLanguageAvailable(code) {
+  return readLanguageBundle(code) !== null;
+}
+
+function normalizeLanguageCode(code) {
+  const normalized = typeof code === 'string' ? code.trim().toLowerCase() : '';
+  return isLanguageAvailable(normalized) ? normalized : 'en';
 }
 
 function parseId(value) {
@@ -654,8 +719,8 @@ app.put('/api/config', (req, res) => {
     if (body.subtitle !== undefined && typeof body.subtitle !== 'string') {
       return res.status(400).json({ error: 'subtitle must be a string.' });
     }
-    if (body.language !== undefined && !['de', 'en'].includes(body.language)) {
-      return res.status(400).json({ error: 'language must be "de" or "en".' });
+    if (body.language !== undefined && !isLanguageAvailable(body.language)) {
+      return res.status(400).json({ error: 'The selected language is not available.' });
     }
     if (body.theme !== undefined && !['light', 'dark'].includes(body.theme)) {
       return res.status(400).json({ error: 'theme must be "light" or "dark".' });
@@ -672,6 +737,32 @@ app.put('/api/config', (req, res) => {
   } catch (err) {
     console.error('PUT /api/config failed:', err);
     res.status(500).json({ error: 'Could not save configuration.' });
+  }
+});
+
+// Languages (read from public/languages/*.conf)
+app.get('/api/languages', (req, res) => {
+  try {
+    const languages = getLanguageCodes()
+      .map((code) => readLanguageBundle(code))
+      .filter(Boolean)
+      .map((bundle) => ({ code: bundle.code, name: bundle.name }));
+
+    res.json({ languages });
+  } catch (err) {
+    console.error('GET /api/languages failed:', err);
+    res.status(500).json({ error: 'Could not load languages.' });
+  }
+});
+
+app.get('/api/languages/:code', (req, res) => {
+  try {
+    const bundle = readLanguageBundle(req.params.code);
+    if (!bundle) return res.status(404).json({ error: 'Language not found.' });
+    res.json(bundle);
+  } catch (err) {
+    console.error('GET /api/languages/:code failed:', err);
+    res.status(500).json({ error: 'Could not load language.' });
   }
 });
 

@@ -1,9 +1,6 @@
 (() => {
   'use strict';
 
-  // ---------------------------
-  // i18n / Settings
-  // ---------------------------
   const DEFAULT_SETTINGS = {
     boardTitle: '',
     subtitle: '',
@@ -13,237 +10,105 @@
     showSubtitle: true
   };
 
-  const I18N = {
-    de: {
-      defaultBoardTitle: 'Mein Board',
-      subtitle: 'Ein einfacher Kanban-Workflow – lokal gespeichert in SQLite',
-      settings: 'Einstellungen',
-      addColumn: 'Spalte hinzufügen',
-      footerHint: 'Tipp: Karten per Drag & Drop verschieben. Klick auf eine Karte öffnet die Details.',
-      settingsEyebrow: 'Einstellungen',
-      settingsTitle: 'Board anpassen',
-      boardTitleLabel: 'Board-Titel',
-      boardTitleHint: 'Wird im Browser-Tab angezeigt. Die Anzeige im Board kannst du unten ein-/ausblenden.',
-      boardTitlePlaceholder: 'Mein Board',
-      visibilityLabel: 'Anzeige',
-      showTitleLabel: 'Seitentitel anzeigen',
-      showSubtitleLabel: 'Beschreibung anzeigen',
-      languageLabel: 'Sprache',
-      themeLabel: 'Helligkeit / Darstellung',
-      themeLightName: 'Hell',
-      themeLightDesc: 'Heller Hintergrund',
-      themeDarkName: 'Dunkel',
-      themeDarkDesc: 'Augenschonend bei wenig Licht',
-      settingsNote: 'Einstellungen werden in einer Config-Datei auf dem Server gespeichert.',
-      cancel: 'Abbrechen',
-      save: 'Speichern',
-      close: 'Schließen',
-      cardDetails: 'Kartendetails',
-      editCard: 'Karte bearbeiten',
-      titleLabel: 'Titel',
-      titlePlaceholder: 'z. B. Aufgabe erledigen',
-      descriptionLabel: 'Beschreibung',
-      descriptionPlaceholder: 'Details, Notizen, Checkpunkte ...',
-      labelColor: 'Label-Farbe',
-      customColor: 'Eigene Farbe',
-      noLabel: 'Kein Label',
-      preview: 'Vorschau:',
-      labelPreview: 'Label',
-      llmSectionLabel: 'LLM',
-      llmInclude: 'Für LLM-Export einbeziehen',
-      llmIncludeHint: 'Wenn deaktiviert, wird diese Karte beim LLM-Plan-Export ausgelassen (für rein menschliche Notizen). Der Markdown-Export enthält alle Karten.',
-      llmBadge: 'LLM',
-      llmBadgeTitle: 'Diese Karte wird in den LLM-/Markdown-Export aufgenommen',
-      deleteCard: 'Karte löschen',
-      addCard: 'Karte hinzufügen',
-      cardTitlePrompt: 'Titel der Karte eingeben ...',
-      add: 'Hinzufügen',
-      noCardsEmpty: 'Keine Karten – hier ablegen oder neue Karte anlegen',
-      dropHere: 'Hier ablegen',
-      noColumnsTitle: 'Noch keine Spalten vorhanden',
-      noColumnsHint: 'Lege mit „Spalte hinzufügen“ deine erste Spalte an (z. B. To Do).',
-      loadingBoard: 'Board wird geladen ...',
-      loadError: 'Fehler beim Laden: ',
-      boardLoadFailed: 'Board konnte nicht geladen werden',
-      retry: 'Erneut versuchen',
-      columnCreated: 'Spalte erstellt.',
-      columnRenamed: 'Spalte umbenannt.',
-      columnDeleted: 'Spalte gelöscht.',
-      cardCreated: 'Karte erstellt.',
-      cardSaved: 'Karte gespeichert.',
-      cardDeleted: 'Karte gelöscht.',
-      movingCard: 'Verschiebe Karte ...',
-      moveError: 'Fehler beim Verschieben: ',
-      saveError: 'Fehler beim Speichern: ',
-      deleteError: 'Fehler beim Löschen: ',
-      errorPrefix: 'Fehler: ',
-      newColumnPrompt: 'Name der neuen Spalte:',
-      newColumnDefault: 'Neue Spalte',
-      newColumnTitle: 'Neue Spalte',
-      columnTitleLabel: 'Spaltentitel',
-      columnTitlePlaceholder: 'z. B. To Do 🚀',
-      columnTitleHint: 'Tipp: Nutze Emojis, um den Status der Spalte zu markieren.',
-      create: 'Erstellen',
-      insertEmoji: (label) => `Emoji einfügen: ${label}`,
-      emptyColumnName: 'Spaltenname darf nicht leer sein.',
-      deleteColumnConfirm: (name) => `Spalte "${name}" wirklich löschen?`,
-      deleteColumnConfirmWithCards: (name, count) => `Spalte "${name}" wirklich löschen?\n\nAlle ${count} Karte(n) in dieser Spalte werden ebenfalls gelöscht.`,
-      deleteCardConfirm: (name) => `Karte "${name}" wirklich löschen?`,
-      emptyCardTitle: 'Kartentitel darf nicht leer sein.',
-      emptyCardTitleSave: 'Der Kartentitel darf nicht leer sein.',
-      cardNotFound: 'Karte nicht gefunden.',
-      cardNotFoundReload: 'Karte nicht gefunden. Board wird neu geladen.',
-      renameColumn: 'Spalte umbenennen',
-      deleteColumn: 'Spalte löschen',
-      renameColumnAria: (name) => `Spalte "${name}" umbenennen`,
-      openCardAria: (name) => `Karte öffnen: ${name}`,
-      columnNameAria: 'Spaltenname',
-      cardsCount: (count) => `${count} Karte(n)`,
-      hasDescription: 'Diese Karte hat eine Beschreibung',
-      description: 'Beschreibung',
-      columnMeta: (name, id) => `Spalte: ${name} · ID: ${id}`,
-      settingsSaved: 'Einstellungen gespeichert.',
-      settingsAria: 'Einstellungen öffnen',
-      manualLink: 'Benutzerhandbuch öffnen',
-      importExportTitle: 'Import & Export',
-      importExportHint: 'Übertrage dein Board als Datei (Backup, Standardformat oder Markdown/CSV).',
-      exportSection: 'Exportieren',
-      exportJson: 'Backup (JSON)',
-      exportKanban: 'Kanban-Standard (JSON)',
-      exportMarkdown: 'Markdown (.md)',
-      exportCsv: 'CSV (.csv)',
-      exportHint: 'Der Markdown-Export enthält nur Karten, die für das LLM markiert sind (ohne „Nur Mensch“-Notizen).',
-      importSection: 'Importieren',
-      importModeLabel: 'Import-Modus',
-      importAppend: 'An bestehendes Board anhängen',
-      importReplace: 'Aktuelles Board ersetzen',
-      importButton: 'Datei importieren',
-      importHint: 'Unterstützt Backup-JSON, Kanban-JSON, CSV und LLM-Plan-XML. Das Ersetzen des Boards kann nicht rückgängig gemacht werden.',
-      importNoFile: 'Bitte eine Datei auswählen.',
-      importInvalidJson: 'Die JSON-Datei ist ungültig.',
-      importReplaceConfirm: 'Aktuelles Board wirklich ersetzen?\n\nAlle bestehenden Spalten und Karten werden gelöscht.',
-      importSuccess: (columns, cards) => `Import erfolgreich: ${columns} Spalte(n), ${cards} Karte(n).`,
-      importError: 'Import fehlgeschlagen: '
-    },
-    en: {
-      defaultBoardTitle: 'My Board',
-      subtitle: 'A simple Kanban workflow – stored locally in SQLite',
-      settings: 'Settings',
-      addColumn: 'Add column',
-      footerHint: 'Tip: Drag and drop cards to move them. Click a card to open its details.',
-      settingsEyebrow: 'Settings',
-      settingsTitle: 'Customize board',
-      boardTitleLabel: 'Board title',
-      boardTitleHint: 'Used for the browser tab title. You can show or hide it on the board below.',
-      boardTitlePlaceholder: 'My Board',
-      visibilityLabel: 'Display',
-      showTitleLabel: 'Show page title',
-      showSubtitleLabel: 'Show description',
-      languageLabel: 'Language',
-      themeLabel: 'Brightness / appearance',
-      themeLightName: 'Light',
-      themeLightDesc: 'Bright background',
-      themeDarkName: 'Dark',
-      themeDarkDesc: 'Easy on the eyes in low light',
-      settingsNote: 'Settings are stored in a config file on the server.',
-      cancel: 'Cancel',
-      save: 'Save',
-      close: 'Close',
-      cardDetails: 'Card details',
-      editCard: 'Edit card',
-      titleLabel: 'Title',
-      titlePlaceholder: 'e.g. Finish task',
-      descriptionLabel: 'Description',
-      descriptionPlaceholder: 'Details, notes, checklist ...',
-      labelColor: 'Label color',
-      customColor: 'Custom color',
-      noLabel: 'No label',
-      preview: 'Preview:',
-      labelPreview: 'Label',
-      llmSectionLabel: 'LLM',
-      llmInclude: 'Include in LLM export',
-      llmIncludeHint: 'When unchecked, this card is omitted from the LLM plan export (for human-only notes). The Markdown export includes all cards.',
-      llmBadge: 'LLM',
-      llmBadgeTitle: 'This card is included in LLM/Markdown export',
-      deleteCard: 'Delete card',
-      addCard: 'Add card',
-      cardTitlePrompt: 'Enter a card title ...',
-      add: 'Add',
-      noCardsEmpty: 'No cards – drop one here or create a new card',
-      dropHere: 'Drop here',
-      noColumnsTitle: 'No columns yet',
-      noColumnsHint: 'Create your first column with “Add column” (e.g. To Do).',
-      loadingBoard: 'Loading board ...',
-      loadError: 'Error loading board: ',
-      boardLoadFailed: 'Board could not be loaded',
-      retry: 'Try again',
-      columnCreated: 'Column created.',
-      columnRenamed: 'Column renamed.',
-      columnDeleted: 'Column deleted.',
-      cardCreated: 'Card created.',
-      cardSaved: 'Card saved.',
-      cardDeleted: 'Card deleted.',
-      movingCard: 'Moving card ...',
-      moveError: 'Error moving card: ',
-      saveError: 'Error saving: ',
-      deleteError: 'Error deleting: ',
-      errorPrefix: 'Error: ',
-      newColumnPrompt: 'Name of the new column:',
-      newColumnDefault: 'New column',
-      newColumnTitle: 'New column',
-      columnTitleLabel: 'Column title',
-      columnTitlePlaceholder: 'e.g. To Do 🚀',
-      columnTitleHint: 'Tip: use emojis to mark the column status.',
-      create: 'Create',
-      insertEmoji: (label) => `Insert emoji: ${label}`,
-      emptyColumnName: 'Column name cannot be empty.',
-      deleteColumnConfirm: (name) => `Really delete column "${name}"?`,
-      deleteColumnConfirmWithCards: (name, count) => `Really delete column "${name}"?\n\nAll ${count} card(s) in this column will also be deleted.`,
-      deleteCardConfirm: (name) => `Really delete card "${name}"?`,
-      emptyCardTitle: 'Card title cannot be empty.',
-      emptyCardTitleSave: 'The card title cannot be empty.',
-      cardNotFound: 'Card not found.',
-      cardNotFoundReload: 'Card not found. Reloading board.',
-      renameColumn: 'Rename column',
-      deleteColumn: 'Delete column',
-      renameColumnAria: (name) => `Rename column "${name}"`,
-      openCardAria: (name) => `Open card: ${name}`,
-      columnNameAria: 'Column name',
-      cardsCount: (count) => `${count} card(s)`,
-      hasDescription: 'This card has a description',
-      description: 'Description',
-      columnMeta: (name, id) => `Column: ${name} · ID: ${id}`,
-      settingsSaved: 'Settings saved.',
-      settingsAria: 'Open settings',
-      manualLink: 'Open user manual',
-      importExportTitle: 'Import & Export',
-      importExportHint: 'Move your board as files (backup, standard format, or Markdown/CSV).',
-      exportSection: 'Export',
-      exportJson: 'Backup (JSON)',
-      exportKanban: 'Kanban standard (JSON)',
-      exportMarkdown: 'Markdown (.md)',
-      exportCsv: 'CSV (.csv)',
-      exportHint: 'The Markdown export includes only cards marked for the LLM (no human-only notes).',
-      importSection: 'Import',
-      importModeLabel: 'Import mode',
-      importAppend: 'Append to current board',
-      importReplace: 'Replace current board',
-      importButton: 'Import file',
-      importHint: 'Supports backup JSON, kanban JSON, CSV and LLM plan XML. Replacing the board cannot be undone.',
-      importNoFile: 'Please choose a file first.',
-      importInvalidJson: 'The JSON file is invalid.',
-      importReplaceConfirm: 'Really replace the current board?\n\nAll existing columns and cards will be deleted.',
-      importSuccess: (columns, cards) => `Import complete: ${columns} column(s), ${cards} card(s).`,
-      importError: 'Import failed: '
+  // ---------------------------
+  // i18n / Settings
+  // ---------------------------
+  const LANGUAGE_CODE_PATTERN = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/;
+  const languageCache = new Map();
+  let availableLanguages = [];
+  let languageStrings = {};
+  let fallbackStrings = {};
+
+  function normalizeLanguageCode(value) {
+    const normalized = typeof value === 'string' ? value.trim().toLowerCase() : '';
+    return LANGUAGE_CODE_PATTERN.test(normalized) ? normalized : 'en';
+  }
+
+  function t(key, ...args) {
+    let template = languageStrings[key];
+    if (typeof template !== 'string') template = fallbackStrings[key];
+    if (typeof template !== 'string') return key;
+
+    return template.replace(/\{(\d+)\}/g, (match, index) => {
+      const value = args[Number(index)];
+      return value === undefined ? match : String(value);
+    });
+  }
+
+  async function fetchLanguageStrings(code) {
+    const normalized = normalizeLanguageCode(code);
+    const data = await api(`/api/languages/${encodeURIComponent(normalized)}`);
+    const strings = data && data.strings && typeof data.strings === 'object' ? data.strings : {};
+    return strings;
+  }
+
+  async function ensureLanguage(code) {
+    const normalized = normalizeLanguageCode(code);
+    if (!languageCache.has(normalized)) {
+      try {
+        languageCache.set(normalized, await fetchLanguageStrings(normalized));
+      } catch (err) {
+        console.warn(`Failed to load language "${normalized}":`, err);
+        languageCache.set(normalized, null);
+      }
     }
-  };
+
+    const strings = languageCache.get(normalized);
+    if (strings) return strings;
+    if (normalized !== 'en') return ensureLanguage('en');
+    return {};
+  }
+
+  async function loadLanguageOptions() {
+    try {
+      const data = await api('/api/languages');
+      availableLanguages = Array.isArray(data.languages)
+        ? data.languages
+            .filter((lang) => lang && typeof lang.code === 'string' && LANGUAGE_CODE_PATTERN.test(lang.code))
+            .map((lang) => ({
+              code: lang.code,
+              name: typeof lang.name === 'string' && lang.name.trim() ? lang.name : lang.code
+            }))
+        : [];
+    } catch (err) {
+      console.warn('Failed to load available languages:', err);
+      availableLanguages = [];
+    }
+    populateLanguageSelect();
+  }
+
+  function populateLanguageSelect() {
+    if (!settingLanguageInput) return;
+
+    const current = normalizeLanguageCode(settings.language);
+    const languages = availableLanguages.length
+      ? availableLanguages
+      : [{ code: 'en', name: 'English' }];
+
+    settingLanguageInput.innerHTML = '';
+    for (const lang of languages) {
+      const option = document.createElement('option');
+      option.value = lang.code;
+      option.textContent = lang.name;
+      settingLanguageInput.appendChild(option);
+    }
+
+    if (!languages.some((lang) => lang.code === current)) {
+      const option = document.createElement('option');
+      option.value = current;
+      option.textContent = current;
+      settingLanguageInput.appendChild(option);
+    }
+
+    settingLanguageInput.value = current;
+  }
 
   function normalizeSettings(input) {
     const src = input && typeof input === 'object' ? input : {};
     return {
       boardTitle: typeof src.boardTitle === 'string' ? src.boardTitle.slice(0, 60) : DEFAULT_SETTINGS.boardTitle,
       subtitle: typeof src.subtitle === 'string' ? src.subtitle.slice(0, 160) : DEFAULT_SETTINGS.subtitle,
-      language: src.language === 'de' ? 'de' : 'en',
+      language: normalizeLanguageCode(src.language),
       theme: src.theme === 'dark' ? 'dark' : 'light',
       showTitle: typeof src.showTitle === 'boolean' ? src.showTitle : DEFAULT_SETTINGS.showTitle,
       showSubtitle: typeof src.showSubtitle === 'boolean' ? src.showSubtitle : DEFAULT_SETTINGS.showSubtitle
@@ -270,16 +135,6 @@
   }
 
   let settings = { ...DEFAULT_SETTINGS };
-
-  function t(key, ...args) {
-    const lang = I18N[settings.language] ? settings.language : 'en';
-    const value = I18N[lang][key];
-    if (typeof value === 'function') return value(...args);
-    if (typeof value === 'string') return value;
-    const fallback = I18N.en[key];
-    if (typeof fallback === 'function') return fallback(...args);
-    return typeof fallback === 'string' ? fallback : key;
-  }
 
   function getEffectiveBoardTitle() {
     const custom = (settings.boardTitle || '').trim();
@@ -313,18 +168,18 @@
   ];
 
   const EMOJI_OPTIONS = [
-    { emoji: '📝', en: 'Note', de: 'Notiz' },
-    { emoji: '💡', en: 'Idea', de: 'Idee' },
-    { emoji: '🚀', en: 'Launch', de: 'Start' },
-    { emoji: '🔥', en: 'Urgent', de: 'Dringend' },
-    { emoji: '👀', en: 'Review', de: 'Prüfen' },
-    { emoji: '⏳', en: 'In progress', de: 'In Arbeit' },
-    { emoji: '🛠️', en: 'Working on it', de: 'In Bearbeitung' },
-    { emoji: '✅', en: 'Done', de: 'Erledigt' },
-    { emoji: '🏁', en: 'Completed', de: 'Abgeschlossen' },
-    { emoji: '⚠️', en: 'Caution', de: 'Vorsicht' },
-    { emoji: '🚨', en: 'Alert', de: 'Alarm' },
-    { emoji: '📌', en: 'Pinned', de: 'Angepinnt' }
+    { emoji: '📝', key: 'note' },
+    { emoji: '💡', key: 'idea' },
+    { emoji: '🚀', key: 'launch' },
+    { emoji: '🔥', key: 'urgent' },
+    { emoji: '👀', key: 'review' },
+    { emoji: '⏳', key: 'inProgress' },
+    { emoji: '🛠️', key: 'working' },
+    { emoji: '✅', key: 'done' },
+    { emoji: '🏁', key: 'completed' },
+    { emoji: '⚠️', key: 'caution' },
+    { emoji: '🚨', key: 'alert' },
+    { emoji: '📌', key: 'pinned' }
   ];
   const boardEl = document.getElementById('board');
   const statusBar = document.getElementById('status-bar');
@@ -393,7 +248,7 @@
   }
 
   function applyLanguage() {
-    document.documentElement.lang = settings.language === 'de' ? 'de' : 'en';
+    document.documentElement.lang = normalizeLanguageCode(settings.language);
 
     const setText = (id, value) => {
       const el = document.getElementById(id);
@@ -429,6 +284,9 @@
     if (addBtn) addBtn.title = t('addColumn');
 
     setText('footer-hint', t('footerHint'));
+
+    if (boardEl) boardEl.setAttribute('aria-label', t('boardAria'));
+    if (labelSwatchesEl) labelSwatchesEl.setAttribute('aria-label', t('colorSelectionAria'));
 
     // Settings modal
     setText('settings-eyebrow', t('settings'));
@@ -523,10 +381,14 @@
       }
     } else if (modalTitleDisplay && (!activeCardId)) {
       // keep default when closed
+      modalTitleDisplay.textContent = t('editCard');
     }
   }
 
-  function applySettings() {
+  async function applySettings() {
+    fallbackStrings = await ensureLanguage('en');
+    languageStrings =
+      settings.language === 'en' ? fallbackStrings : await ensureLanguage(settings.language);
     applyTheme();
     applyLanguage();
   }
@@ -535,7 +397,7 @@
   // Emoji quick picker
   // ---------------------------
   function getEmojiMeaning(option) {
-    return settings.language === 'de' ? option.de : option.en;
+    return t(`emoji.${option.key}`);
   }
 
   function insertEmoji(input, emoji) {
@@ -553,11 +415,11 @@
     const bar = document.createElement('div');
     bar.className = 'emoji-bar';
     bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Emoji');
+    bar.setAttribute('aria-label', t('emojiLabel'));
 
     const label = document.createElement('span');
     label.className = 'emoji-bar-label';
-    label.textContent = 'Emoji';
+    label.textContent = t('emojiLabel');
     bar.appendChild(label);
 
     EMOJI_OPTIONS.forEach((option, index) => {
@@ -687,7 +549,7 @@
       if (showLoadingMessage) clearStatus();
     } catch (err) {
       console.error(err);
-      setStatus(t('loadError') + err.message, 'error');
+      setStatus(t('loadError', err.message), 'error');
       renderBoardError(err.message);
     }
   }
@@ -878,7 +740,7 @@
     if (card.label_color) {
       label.style.backgroundColor = card.label_color;
       label.classList.add('has-color');
-      label.title = 'Label: ' + card.label_color;
+      label.title = t('labelTitle', card.label_color);
     } else {
       label.style.backgroundColor = 'transparent';
       label.style.height = '0px';
@@ -987,7 +849,7 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('errorPrefix') + err.message, 'error');
+      setStatus(t('errorPrefix', err.message), 'error');
       columnTitleInput.focus();
     } finally {
       if (columnSaveBtn) columnSaveBtn.disabled = false;
@@ -1041,7 +903,7 @@
         await loadBoard(false);
       } catch (err) {
         console.error(err);
-        setStatus(t('errorPrefix') + err.message, 'error');
+        setStatus(t('errorPrefix', err.message), 'error');
         await loadBoard(false);
       }
     };
@@ -1085,7 +947,7 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('errorPrefix') + err.message, 'error');
+      setStatus(t('errorPrefix', err.message), 'error');
     }
   }
 
@@ -1099,7 +961,7 @@
     // Remove existing open form in this column
     const existing = columnEl.querySelector('.add-card-form');
     if (existing) {
-      existing.querySelector('textarea')?.focus();
+      existing.querySelector('.add-card-input')?.focus();
       return;
     }
 
@@ -1120,14 +982,14 @@
       submitAddCardForm(columnId, form);
     });
 
-    const textarea = document.createElement('textarea');
-    textarea.className = 'add-card-input';
-    textarea.placeholder = t('cardTitlePrompt');
-    textarea.maxLength = 200;
-    textarea.rows = 3;
-    textarea.required = true;
-    textarea.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+    const titleInput = document.createElement('input');
+    titleInput.type = 'text';
+    titleInput.className = 'add-card-input';
+    titleInput.placeholder = t('cardTitlePrompt');
+    titleInput.maxLength = 100;
+    titleInput.required = true;
+    titleInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
         e.preventDefault();
         form.requestSubmit();
       } else if (e.key === 'Escape') {
@@ -1152,13 +1014,13 @@
 
     actions.appendChild(submitBtn);
     actions.appendChild(cancelBtn);
-    form.appendChild(textarea);
-    form.appendChild(createEmojiBar(textarea));
+    form.appendChild(titleInput);
+    form.appendChild(createEmojiBar(titleInput));
     form.appendChild(actions);
 
     // Insert before the hidden add button
     columnEl.appendChild(form);
-    textarea.focus();
+    titleInput.focus();
   }
 
   function closeAddCardForm(form, columnId) {
@@ -1173,18 +1035,18 @@
   }
 
   async function submitAddCardForm(columnId, form) {
-    const textarea = form.querySelector('textarea');
+    const titleInput = form.querySelector('.add-card-input');
     const submitBtn = form.querySelector('button[type="submit"]');
-    const title = (textarea?.value || '').trim();
+    const title = (titleInput?.value || '').trim();
 
     if (!title) {
       setStatus(t('emptyCardTitle'), 'error');
-      textarea?.focus();
+      titleInput?.focus();
       return;
     }
 
     if (submitBtn) submitBtn.disabled = true;
-    if (textarea) textarea.disabled = true;
+    if (titleInput) titleInput.disabled = true;
 
     try {
       await api(`/api/columns/${columnId}/cards`, {
@@ -1195,11 +1057,11 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('errorPrefix') + err.message, 'error');
+      setStatus(t('errorPrefix', err.message), 'error');
       if (submitBtn) submitBtn.disabled = false;
-      if (textarea) {
-        textarea.disabled = false;
-        textarea.focus();
+      if (titleInput) {
+        titleInput.disabled = false;
+        titleInput.focus();
       }
     }
   }
@@ -1221,7 +1083,7 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('errorPrefix') + err.message, 'error');
+      setStatus(t('errorPrefix', err.message), 'error');
     }
   }
 
@@ -1387,7 +1249,7 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('moveError') + err.message, 'error');
+      setStatus(t('moveError', err.message), 'error');
       await loadBoard(false);
     } finally {
       draggingCardId = null;
@@ -1535,7 +1397,7 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('saveError') + err.message, 'error');
+      setStatus(t('saveError', err.message), 'error');
     } finally {
       saveBtn.disabled = false;
     }
@@ -1556,7 +1418,7 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setStatus(t('deleteError') + err.message, 'error');
+      setStatus(t('deleteError', err.message), 'error');
     } finally {
       deleteBtn.disabled = false;
     }
@@ -1576,7 +1438,7 @@
     settingBoardTitleInput.value = settings.boardTitle || '';
     settingShowTitleInput.checked = !!settings.showTitle;
     settingShowSubtitleInput.checked = !!settings.showSubtitle;
-    settingLanguageInput.value = settings.language || 'en';
+    populateLanguageSelect();
     themeRadioInputs.forEach((input) => {
       input.checked = input.value === (settings.theme || 'light');
     });
@@ -1651,7 +1513,7 @@
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(reader.error || new Error('Could not read file.'));
+      reader.onerror = () => reject(reader.error || new Error(t('readFileError')));
       reader.readAsText(file);
     });
   }
@@ -1692,7 +1554,7 @@
 
       if (mode === 'replace') {
         settings = await loadSettings();
-        applySettings();
+        await applySettings();
       }
 
       importFileInput.value = '';
@@ -1702,8 +1564,8 @@
       await loadBoard(false);
     } catch (err) {
       console.error(err);
-      setImportFeedback(t('importError') + err.message, 'error');
-      setStatus(t('importError') + err.message, 'error');
+      setImportFeedback(t('importError', err.message), 'error');
+      setStatus(t('importError', err.message), 'error');
     } finally {
       importBtn.disabled = false;
     }
@@ -1713,7 +1575,7 @@
     e.preventDefault();
 
     const newTitle = (settingBoardTitleInput.value || '').trim().slice(0, 60);
-    const newLanguage = settingLanguageInput.value === 'de' ? 'de' : 'en';
+    const newLanguage = normalizeLanguageCode(settingLanguageInput.value);
     const checkedTheme = themeRadioInputs.find((input) => input.checked);
     const newTheme = checkedTheme && checkedTheme.value === 'dark' ? 'dark' : 'light';
 
@@ -1730,13 +1592,13 @@
     if (saveBtn) saveBtn.disabled = true;
     try {
       await saveSettings();
-      applySettings();
+      await applySettings();
       renderBoard();
       closeSettingsModal();
       setStatus(t('settingsSaved'), 'success');
     } catch (err) {
       console.error(err);
-      setStatus(t('saveError') + err.message, 'error');
+      setStatus(t('saveError', err.message), 'error');
     } finally {
       if (saveBtn) saveBtn.disabled = false;
     }
@@ -1819,7 +1681,8 @@
 
   async function init() {
     settings = await loadSettings();
-    applySettings();
+    await loadLanguageOptions();
+    await applySettings();
     attachEmojiBar(cardTitleInput);
     attachEmojiBar(cardDescInput);
     attachEmojiBar(columnTitleInput);
