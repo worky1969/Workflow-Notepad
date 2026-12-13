@@ -85,11 +85,12 @@ input, textarea {
 .app-header {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
+  justify-content: flex-start; /* vorher: space-between */
+  gap: 28px;                   /* Abstand zwischen Titel-Block und den Buttons */
   margin-bottom: 10px;
   flex-wrap: wrap;
 }
+
 
 .brand {
   display: flex;
@@ -119,6 +120,11 @@ input, textarea {
 
 .brand-mark span:nth-child(2) {
   min-height: 18px;
+}
+
+#settings-btn {
+  padding: 10px 11px;
+  justify-content: center;
 }
 
 .brand h1 {
