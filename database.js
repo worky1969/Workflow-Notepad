@@ -2,9 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 
-const dbPath = path.join(__dirname, 'workflow.db');
-// Seed data is only meant for a brand-new board. If the database file already
-// exists it belongs to the user, even when all columns have been deleted.
+const dbPath = path.join(process.cwd(), 'workflow.db');
 const isNewDatabase = !fs.existsSync(dbPath);
 const db = new Database(dbPath);
 
